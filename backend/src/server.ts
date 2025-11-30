@@ -1,0 +1,111 @@
+import Fastify from 'fastify';
+import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import { authRoutes } from './routes/auth';
+import { farmerRoutes } from './routes/farmers';
+import { sensorRoutes } from './routes/sensors';
+import { adminRoutes } from './routes/admin';
+import { contactRoutes } from './routes/contact'; // Add this import
+import { Logger } from './utils/logger';
+
+const fastify = Fastify({
+  logger: process.env.NODE_ENV === 'development'
+});
+
+// Register plugins
+async function registerPlugins() {
+  await fastify.register(cors, {
+    origin: process.env.NODE_ENV === 'development' 
+      ? ['http://localhost:3000', 'http://127.0.0.1:3000']
+      : [process.env.FRONTEND_URL!],
+    credentials: true
+  });
+
+  await fastify.register(helmet, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'"],
+        imgSrc: ["'self'", "data:", "https:"]
+      }
+    }
+  });
+}
+
+// Register routes
+async function registerRoutes() {
+  await fastify.register(authRoutes, { prefix: '/api/auth' });
+  await fastify.register(farmerRoutes, { prefix: '/api/farmers' });
+  await fastify.register(sensorRoutes, { prefix: '/api/sensors' });
+  await fastify.register(adminRoutes, { prefix: '/api/admin' });
+  await fastify.register(contactRoutes, { prefix: '/api/contact' }); // Add this line
+
+  // Health check
+  fastify.get('/health', async () => {
+    return { status: 'OK', timestamp: new Date().toISOString() };
+  });
+
+  // API root
+  fastify.get('/api', async () => {
+    return { 
+      message: 'BARQATA API', 
+      version: '1.0.0',
+      documentation: '/api/docs'
+    };
+  });
+}
+// Error handler
+fastify.setErrorHandler((error, request, reply) => {
+  Logger.error('Unhandled error', error);
+
+  if (error.validation) {
+    return reply.status(400).send({
+      success: false,
+      error: 'Validation failed',
+      details: error.validation
+    });
+  }
+
+  reply.status(500).send({
+    success: false,
+    error: process.env.NODE_ENV === 'development' ? error.message : 'Internal server error'
+  });
+});
+
+// Not found handler
+fastify.setNotFoundHandler((request, reply) => {
+  reply.status(404).send({
+    success: false,
+    error: 'Route not found'
+  });
+});
+
+// Start server
+async function startServer() {
+  try {
+    await registerPlugins();
+    await registerRoutes();
+
+    const port = parseInt(process.env.PORT || '3001');
+    const host = process.env.NODE_ENV === 'development' ? 'localhost' : '0.0.0.0';
+
+    await fastify.listen({ port, host });
+    
+    Logger.info(`BARQATA API server running on http://${host}:${port}`);
+    Logger.info(`Environment: ${process.env.NODE_ENV}`);
+    
+    // Graceful shutdown
+    process.on('SIGINT', async () => {
+      Logger.info('Shutting down server...');
+      await fastify.close();
+      process.exit(0);
+    });
+
+  } catch (error) {
+    Logger.error('Failed to start server', error);
+    process.exit(1);
+  }
+}
+
+startServer();

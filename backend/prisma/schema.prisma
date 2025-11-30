@@ -1,0 +1,157 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["connectionPool"] // Add this for Supabase connection pooling
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL") // Required for migrations with connection pooling
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  role      UserRole @default(FARMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  profile   Profile?
+  sensors   Sensor[]
+  auditLogs AuditLog[]
+  
+  @@map("users")
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  name      String
+  phone     String?
+  farmName  String
+  farmSize  Float    // in acres
+  location  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments  Payment[]
+  
+  @@map("profiles")
+}
+
+model Sensor {
+  id          String   @id @default(cuid())
+  name        String
+  type        SensorType
+  status      SensorStatus @default(ACTIVE)
+  location    String?
+  farmerId    String
+  hubId       String?
+  installedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  farmer      User           @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  hub         Hub?           @relation(fields: [hubId], references: [id])
+  readings    SensorReading[]
+  
+  @@map("sensors")
+}
+
+model SensorReading {
+  id          String   @id @default(cuid())
+  sensorId    String
+  temperature Float?
+  humidity    Float?
+  soilMoisture Float?
+  pH          Float?
+  batteryLevel Float?
+  timestamp   DateTime @default(now())
+  
+  sensor      Sensor @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+  
+  @@map("sensor_readings")
+}
+
+model Hub {
+  id          String   @id @default(cuid())
+  name        String
+  location    String?
+  status      HubStatus @default(ACTIVE)
+  farmerId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  farmer      User    @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  sensors     Sensor[]
+  
+  @@map("hubs")
+}
+
+model Payment {
+  id          String      @id @default(cuid())
+  profileId   String
+  amount      Float
+  status      PaymentStatus @default(PENDING)
+  description String?
+  dueDate     DateTime
+  paidAt      DateTime?
+  createdAt   DateTime    @default(now())
+  
+  profile     Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  
+  @@map("payments")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String
+  action      String
+  resource    String
+  details     Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("audit_logs")
+}
+
+enum UserRole {
+  ADMIN
+  FARMER
+}
+
+enum SensorType {
+  SOIL_MOISTURE
+  TEMPERATURE
+  HUMIDITY
+  PH
+  MULTI_PARAMETER
+}
+
+enum SensorStatus {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+  OFFLINE
+}
+
+enum HubStatus {
+  ACTIVE
+  INACTIVE
+  OFFLINE
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
