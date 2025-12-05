@@ -88,7 +88,7 @@ railway up
 2. Connect GitHub repo
 3. Root directory: `backend`
 4. Build: `npm install && npm run build`
-5. Start: `npm start`
+   5. Start: `npm start`
 6. Add environment variables
 
 ### Option C: Vercel Serverless (Not Recommended)
