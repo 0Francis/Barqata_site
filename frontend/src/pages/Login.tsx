@@ -45,7 +45,7 @@ export const Login: React.FC = () => {
             Or{' '}
             <Link
               to="/register"
-              className="font-medium text-barqata-green hover:text-green-700"
+              className="font-medium text-primary hover:text-primary-700"
             >
               create a new account
             </Link>
@@ -99,7 +99,6 @@ export const Login: React.FC = () => {
           <p>Demo Accounts:</p>
           <p>Admin: francis.wainaina@strathmore.edu</p>
           <p>Farmer: john.mwangi@example.com</p>
-          <p>Password: Use the seed password from .env</p>
         </div>
       </div>
     </div>

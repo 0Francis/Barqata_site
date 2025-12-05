@@ -6,12 +6,15 @@
 
 /* CSS Custom Properties for non-Tailwind components */
 :root {
-  --color-primary: #2ECC71;
-  --color-primary-50: #ECFDF1;
-  --color-primary-100: #D1FADF;
-  --color-primary-200: #A7F3C9;
-  --color-primary-500: #2ECC71;
-  --color-primary-700: #15803D;
+  --color-primary: #08CB00;
+  --color-primary-50: #E8FCE5;
+  --color-primary-100: #C8F7C1;
+  --color-primary-200: #9BF08E;
+  --color-primary-500: #08CB00;
+  --color-primary-600: #07B000;
+  --color-primary-700: #069500;
+  --color-accent: #FFB22C;
+  --color-accent-600: #E67E00;
   --color-carbon-dark: #263238;
   --color-clean-white: #F5F5F5;
 }

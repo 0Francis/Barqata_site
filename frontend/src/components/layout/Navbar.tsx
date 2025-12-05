@@ -9,7 +9,7 @@ export const Navbar: React.FC = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <nav className="bg-barqata-green text-white shadow-lg">
+    <nav className="bg-gradient-to-r from-primary-600 to-primary-500 text-white shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
@@ -76,7 +76,7 @@ export const Navbar: React.FC = () => {
                   <span className="text-sm">Hello, {user.name}</span>
                   <button
                     onClick={logout}
-                    className="px-3 py-2 rounded-md text-sm font-medium bg-barqata-solar-yellow text-barqata-carbon-dark hover:bg-yellow-600 transition-colors"
+                    className="px-3 py-2 rounded-md text-sm font-medium bg-accent text-white hover:bg-accent-600 transition-colors shadow-sm"
                   >
                     Logout
                   </button>
