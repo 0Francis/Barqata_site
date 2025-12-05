@@ -41,7 +41,7 @@ export const Footer: React.FC = () => {
         </div>
         
         <div className="border-t border-gray-600 mt-8 pt-6 text-center text-sm">
-          <p>&copy; 2024 BARQATA. All rights reserved.</p>
+          <p>&copy; 2025 BARQATA. All rights reserved.</p>
         </div>
       </div>
     </footer>

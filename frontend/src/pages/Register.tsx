@@ -51,7 +51,7 @@ export const Register: React.FC = () => {
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <img 
-            src="/assets/BarqataLogo3.0.png" 
+            src="/BarqataLogo.png" 
             alt="BARQATA" 
             className="h-16 w-16 mx-auto mb-4"
           />
