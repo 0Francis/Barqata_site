@@ -5,8 +5,10 @@ import { authRoutes } from './routes/auth';
 import { farmerRoutes } from './routes/farmers';
 import { sensorRoutes } from './routes/sensors';
 import { adminRoutes } from './routes/admin';
-import { contactRoutes } from './routes/contact'; // Add this import
+import { contactRoutes } from './routes/contact';
+import { taskRoutes } from './routes/tasks';
 import { Logger } from './utils/logger';
+import prisma from './config/database';
 
 const fastify = Fastify({
   logger: process.env.NODE_ENV === 'development'
@@ -39,11 +41,26 @@ async function registerRoutes() {
   await fastify.register(farmerRoutes, { prefix: '/api/farmers' });
   await fastify.register(sensorRoutes, { prefix: '/api/sensors' });
   await fastify.register(adminRoutes, { prefix: '/api/admin' });
-  await fastify.register(contactRoutes, { prefix: '/api/contact' }); // Add this line
+  await fastify.register(contactRoutes, { prefix: '/api/contact' });
+  await fastify.register(taskRoutes, { prefix: '/api/tasks' });
 
-  // Health check
+  // Health check with DB connection test
   fastify.get('/health', async () => {
-    return { status: 'OK', timestamp: new Date().toISOString() };
+    let dbStatus = 'unknown';
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      dbStatus = 'connected';
+    } catch (error) {
+      dbStatus = 'disconnected';
+      Logger.error('Database health check failed', error);
+    }
+
+    return { 
+      status: 'OK', 
+      timestamp: new Date().toISOString(),
+      database: dbStatus,
+      environment: process.env.NODE_ENV || 'development'
+    };
   });
 
   // API root
@@ -55,6 +72,7 @@ async function registerRoutes() {
     };
   });
 }
+
 // Error handler
 fastify.setErrorHandler((error, request, reply) => {
   Logger.error('Unhandled error', error);

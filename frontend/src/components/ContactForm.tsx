@@ -70,7 +70,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ onClose }) => {
     setErrors({});
     
     try {
-      const response = await apiService.post('/contact/send', formData);
+      const response = await apiService.post('/contact/send', formData) as { success: boolean; error?: string };
 
       if (response.success) {
         setSuccess(true);

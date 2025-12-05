@@ -1,17 +1,27 @@
 import * as bcrypt from 'bcryptjs';
-import * as jwt from 'jsonwebtoken';
 import { UserRepository } from '../repositories/UserRepository';
 import { UserRole } from '../types/prisma';
-import { LoginRequest, RegisterRequest, AuthResponse } from '../types';
+import { LoginRequest, RegisterRequest, AuthResponse, AuthResponseWithRefresh } from '../types';
+import { 
+  generateTokenPair, 
+  generateAccessToken, 
+  generateRefreshToken,
+  verifyAccessToken, 
+  verifyRefreshToken 
+} from '../plugins/jwt';
+import { RefreshTokenService } from './RefreshTokenService';
+import { Logger } from '../utils/logger';
 
 export class AuthService {
   private userRepository: UserRepository;
+  private refreshTokenService: RefreshTokenService;
 
   constructor() {
     this.userRepository = new UserRepository();
+    this.refreshTokenService = new RefreshTokenService();
   }
 
-  async login(credentials: LoginRequest): Promise<AuthResponse> {
+  async login(credentials: LoginRequest, deviceInfo?: string): Promise<AuthResponseWithRefresh> {
     const { email, password } = credentials;
 
     // Find user by email
@@ -26,8 +36,14 @@ export class AuthService {
       throw new Error('Invalid email or password');
     }
 
-    // Generate JWT token
-    const token = this.generateToken(user);
+    // Generate token pair
+    const payload = { id: user.id, email: user.email, role: user.role };
+    const { accessToken, refreshToken, expiresIn } = generateTokenPair(payload);
+
+    // Store refresh token in database
+    await this.refreshTokenService.storeRefreshToken(user.id, refreshToken, deviceInfo);
+
+    Logger.info(`User logged in: ${email}`);
 
     return {
       user: {
@@ -37,11 +53,13 @@ export class AuthService {
         name: user.profile?.name || user.email.split('@')[0],
         farmName: user.profile?.farmName || 'Unknown Farm'
       },
-      token
+      token: accessToken,
+      refreshToken,
+      expiresIn
     };
   }
 
-  async register(data: RegisterRequest): Promise<AuthResponse> {
+  async register(data: RegisterRequest, deviceInfo?: string): Promise<AuthResponseWithRefresh> {
     const { email, password, name, farmName, farmSize, phone, location } = data;
 
     // Check if user already exists
@@ -65,8 +83,14 @@ export class AuthService {
       location
     });
 
-    // Generate JWT token
-    const token = this.generateToken(user);
+    // Generate token pair
+    const payload = { id: user.id, email: user.email, role: user.role };
+    const { accessToken, refreshToken, expiresIn } = generateTokenPair(payload);
+
+    // Store refresh token in database
+    await this.refreshTokenService.storeRefreshToken(user.id, refreshToken, deviceInfo);
+
+    Logger.info(`New user registered: ${email}`);
 
     return {
       user: {
@@ -76,28 +100,71 @@ export class AuthService {
         name: user.profile!.name,
         farmName: user.profile!.farmName
       },
-      token
+      token: accessToken,
+      refreshToken,
+      expiresIn
     };
+  }
+
+  async refreshAccessToken(oldRefreshToken: string, deviceInfo?: string): Promise<{
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+  }> {
+    // Verify the refresh token JWT
+    const decoded = verifyRefreshToken(oldRefreshToken);
+
+    // Validate against database
+    const userId = await this.refreshTokenService.validateRefreshToken(oldRefreshToken);
+    if (!userId || userId !== decoded.id) {
+      throw new Error('Invalid refresh token');
+    }
+
+    // Get user to ensure they still exist
+    const user = await this.userRepository.findById(userId);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Generate new token pair
+    const payload = { id: user.id, email: user.email, role: user.role };
+    const newAccessToken = generateAccessToken(payload);
+    const newRefreshToken = generateRefreshToken(payload);
+
+    // Rotate refresh token in database
+    await this.refreshTokenService.rotateRefreshToken(
+      oldRefreshToken,
+      newRefreshToken,
+      userId,
+      deviceInfo
+    );
+
+    Logger.debug(`Token refreshed for user ${user.email}`);
+
+    return {
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
+      expiresIn: 900 // 15 minutes in seconds
+    };
+  }
+
+  async logout(refreshToken: string): Promise<void> {
+    await this.refreshTokenService.revokeToken(refreshToken);
+  }
+
+  async logoutAll(userId: string): Promise<number> {
+    return this.refreshTokenService.revokeAllUserTokens(userId);
   }
 
   async validateToken(token: string): Promise<any> {
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET!);
-      return decoded;
+      return verifyAccessToken(token);
     } catch (error) {
       throw new Error('Invalid token');
     }
   }
 
-  private generateToken(user: any): string {
-    const payload = {
-      id: user.id,
-      email: user.email,
-      role: user.role
-    };
-
-    return jwt.sign(payload, process.env.JWT_SECRET!, {
-      expiresIn: '7d'
-    });
+  async getUserSessions(userId: string) {
+    return this.refreshTokenService.getUserSessions(userId);
   }
 }

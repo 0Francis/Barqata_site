@@ -3,7 +3,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  previewFeatures = ["connectionPool"] // Add this for Supabase connection pooling
 }
 
 datasource db {
@@ -20,9 +19,11 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   
-  profile   Profile?
-  sensors   Sensor[]
-  auditLogs AuditLog[]
+  profile       Profile?
+  sensors       Sensor[]
+  auditLogs     AuditLog[]
+  refreshTokens RefreshToken[]
+  hubs          Hub[]
   
   @@map("users")
 }
@@ -121,6 +122,47 @@ model AuditLog {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   @@map("audit_logs")
+}
+
+model RefreshToken {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String
+  deviceInfo String?
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  revoked    Boolean  @default(false)
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([tokenHash])
+  @@map("refresh_tokens")
+}
+
+model Cache {
+  id             String   @id @default(cuid())
+  key            String   @unique
+  value          String   @db.Text
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  lastAccessedAt DateTime @default(now())
+
+  @@index([expiresAt])
+  @@index([key])
+  @@map("cache")
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@map("contacts")
 }
 
 enum UserRole {

@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { contactSchema } from '../utils/validation';
+import { contactFormSchema } from '../utils/validation';
 import { Logger } from '../utils/logger';
 import { ContactRepository } from '../repositories/ContactRepository';
 import { authenticate } from '../middleware/auth';
@@ -9,7 +9,7 @@ export async function contactRoutes(fastify: FastifyInstance) {
 
   fastify.post('/send', {
     schema: {
-      body: contactSchema
+      body: contactFormSchema
     }
   }, async (request, reply) => {
     try {

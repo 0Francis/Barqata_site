@@ -42,6 +42,11 @@ export interface AuthResponse {
   token: string;
 }
 
+export interface AuthResponseWithRefresh extends AuthResponse {
+  refreshToken: string;
+  expiresIn: number;
+}
+
 export interface SensorReadingData {
   temperature?: number;
   humidity?: number;

@@ -1,12 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+/* CSS Custom Properties for non-Tailwind components */
+:root {
+  --color-primary: #2ECC71;
+  --color-primary-50: #ECFDF1;
+  --color-primary-100: #D1FADF;
+  --color-primary-200: #A7F3C9;
+  --color-primary-500: #2ECC71;
+  --color-primary-700: #15803D;
+  --color-carbon-dark: #263238;
+  --color-clean-white: #F5F5F5;
+}
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #F5F5F5;
+  background-color: var(--color-clean-white);
 }
 
 /* Custom scrollbar */
@@ -19,12 +31,42 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2E7D32;
+  background: var(--color-primary-700);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #1B5E20;
+  background: var(--color-primary);
+}
+
+/* Button components */
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white font-medium py-2 px-4 rounded-lg;
+    @apply transition-all duration-150 ease-out;
+    @apply hover:-translate-y-0.5 hover:shadow-hover;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-offset-2;
+    @apply active:translate-y-0 active:shadow-none;
+  }
+
+  .btn-secondary {
+    @apply bg-primary-100 text-primary-700 font-medium py-2 px-4 rounded-lg;
+    @apply transition-all duration-150 ease-out;
+    @apply hover:bg-primary-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-offset-2;
+  }
+
+  .card {
+    @apply bg-white rounded-xl shadow-soft p-6;
+    @apply transition-all duration-200 ease-out;
+    @apply hover:shadow-hover hover:-translate-y-0.5;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-2 border border-gray-300 rounded-lg;
+    @apply transition-colors duration-150;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary;
+  }
 }
 
 /* Animation classes */
@@ -34,6 +76,10 @@ body {
 
 .slide-up {
   animation: slideUp 0.3s ease-out;
+}
+
+.scale-in {
+  animation: scaleIn 0.2s ease-out;
 }
 
 @keyframes fadeIn {
@@ -49,5 +95,27 @@ body {
   to { 
     transform: translateY(0);
     opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Accessibility: Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
