@@ -175,6 +175,98 @@ export class ReportService {
       }
     };
   }
+
+  // Get a sample user profile with full data for demo
+  async getSampleUserProfile() {
+    // Get a farmer with sensors
+    const farmer = await prisma.user.findFirst({
+      where: { role: 'FARMER' },
+      include: {
+        profile: true,
+        sensors: {
+          include: {
+            readings: {
+              take: 100,
+              orderBy: { timestamp: 'desc' }
+            }
+          }
+        },
+        coldStorage: {
+          orderBy: { createdAt: 'desc' }
+        }
+      }
+    });
+
+    if (!farmer) {
+      return { success: false, error: 'No farmer found' };
+    }
+
+    // Calculate sensor stats
+    const activeSensors = farmer.sensors.filter(s => s.status === 'ACTIVE').length;
+    const inactiveSensors = farmer.sensors.filter(s => s.status === 'INACTIVE').length;
+    const maintenanceSensors = farmer.sensors.filter(s => s.status === 'MAINTENANCE').length;
+
+    // Calculate usage stats
+    const allReadings = farmer.sensors.flatMap(s => s.readings);
+    const lastReading = allReadings.length > 0 
+      ? allReadings.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())[0]
+      : null;
+    
+    // Calculate avg readings per day (last 30 days)
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const recentReadings = allReadings.filter(r => new Date(r.timestamp) >= thirtyDaysAgo);
+    const avgReadingsPerDay = recentReadings.length / 30;
+
+    // Cold storage summary
+    const activeColdStorage = farmer.coldStorage.filter(s => s.status === 'ACTIVE');
+    const totalQuantity = farmer.coldStorage.reduce((sum, s) => sum + s.quantity, 0);
+    const totalCharges = farmer.coldStorage.reduce((sum, s) => sum + s.totalCharge, 0);
+
+    // Generate sensor report
+    const reportResult = await this.generateSensorReport(farmer.id, 30);
+
+    return {
+      success: true,
+      data: {
+        user: {
+          id: farmer.id,
+          name: farmer.profile?.name || 'Unknown',
+          email: farmer.email,
+          farmName: farmer.profile?.farmName || 'Unknown Farm',
+          location: farmer.profile?.location || 'Kenya',
+          farmSize: farmer.profile?.farmSize || null,
+          createdAt: farmer.createdAt.toISOString()
+        },
+        sensors: {
+          total: farmer.sensors.length,
+          active: activeSensors,
+          inactive: inactiveSensors,
+          maintenance: maintenanceSensors,
+          list: farmer.sensors.map(s => ({
+            id: s.id,
+            name: s.name,
+            type: s.type,
+            status: s.status,
+            lastReading: s.readings[0] || null
+          }))
+        },
+        usage: {
+          totalReadings: allReadings.length,
+          lastReading: lastReading?.timestamp?.toISOString() || null,
+          avgReadingsPerDay: Math.round(avgReadingsPerDay * 10) / 10
+        },
+        coldStorage: farmer.coldStorage.length > 0 ? {
+          hasActiveBooking: activeColdStorage.length > 0,
+          totalBookings: farmer.coldStorage.length,
+          activeBookings: activeColdStorage.length,
+          totalQuantityStored: totalQuantity,
+          totalCharges,
+          recentBookings: farmer.coldStorage.slice(0, 5)
+        } : null,
+        sensorReport: reportResult.success ? reportResult.data : null
+      }
+    };
+  }
 }
 
 export const reportService = new ReportService();

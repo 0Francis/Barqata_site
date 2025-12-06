@@ -245,7 +245,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ onClose }) => {
 
         <div className="text-center">
           <p className="text-xs text-gray-500">
-            📧 <strong>fardosa.isack@barqata.org</strong> | 📞 <strong>+254 746 253743</strong>
+            📧 <strong>isackfardosa4@gmail.com</strong> | 📞 <strong>+254 746 253743</strong>
           </p>
           <p className="text-xs text-gray-400 mt-1">
             We typically respond within 24-48 hours

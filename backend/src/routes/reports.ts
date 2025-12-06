@@ -31,4 +31,9 @@ export async function reportRoutes(fastify: FastifyInstance) {
     preHandler: DEMO_MODE ? [] : [authenticate, requireRole('FARMER')],
     handler: reportController.getColdStorageReport.bind(reportController)
   });
+
+  // Sample user profile (for demo)
+  fastify.get('/sample-user', {
+    handler: reportController.getSampleUserProfile.bind(reportController)
+  });
 }

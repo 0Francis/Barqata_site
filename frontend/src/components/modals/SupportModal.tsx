@@ -57,19 +57,19 @@ export const SupportModal: React.FC<SupportModalProps> = ({
             <div className="space-y-2 text-sm">
               <p className="flex items-center gap-2">
                 <span>📞</span>
-                <a href="tel:+254700000000" className="text-barqata-green hover:underline">
-                  +254 700 000 000
+                <a href="tel:+254746253743" className="text-barqata-green hover:underline">
+                  +254 746 253743
                 </a>
               </p>
               <p className="flex items-center gap-2">
                 <span>📧</span>
-                <a href="mailto:support@barqata.com" className="text-barqata-green hover:underline">
-                  support@barqata.com
+                <a href="mailto:isackfardosa4@gmail.com" className="text-barqata-green hover:underline">
+                  isackfardosa4@gmail.com
                 </a>
               </p>
               <p className="flex items-center gap-2">
                 <span>💬</span>
-                <span className="text-gray-600">WhatsApp: +254 700 000 000</span>
+                <span className="text-gray-600">WhatsApp: +254 746 253743</span>
               </p>
             </div>
           </div>

@@ -33,7 +33,7 @@ export const Footer: React.FC = () => {
           <div>
             <h3 className="font-semibold mb-4">Contact Info</h3>
             <ul className="space-y-2 text-sm">
-              <li>Email: fardosa.isack@barqata.org</li>
+              <li>Email: isackfardosa4@gmail.com</li>
               <li>Phone: +254 746 253743</li>
               <li>Nairobi, Kenya</li>
             </ul>

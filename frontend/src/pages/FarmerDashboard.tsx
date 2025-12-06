@@ -5,6 +5,7 @@ import { useSensorSimulation } from '../hooks/useSensorSimulation';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { SensorChart } from '../components/charts/SensorChart';
+import { LiveSensorChart } from '../components/charts/LiveSensorChart';
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { 
   AddSensorModal, 
@@ -197,17 +198,23 @@ export const FarmerDashboard: React.FC = () => {
                   </div>
                 )}
                 
-                {sensor.readings.length > 0 ? (
-                  <SensorChart
-                    readings={sensor.readings.slice(0, 24)}
-                    dataKey={sensor.type === 'SOIL_MOISTURE' ? 'soilMoisture' : 
-                            sensor.type === 'TEMPERATURE' ? 'temperature' : 
-                            sensor.type === 'HUMIDITY' ? 'humidity' : 'batteryLevel'}
-                    title={`${sensor.type.replace('_', ' ')} Readings`}
+                {/* Live Updating Charts */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <LiveSensorChart
+                    liveReading={liveReading}
+                    historicalReadings={sensor.readings.slice(0, 10)}
+                    dataKey="temperature"
+                    title="Temperature"
+                    thresholds={{ warning: 35, critical: 40 }}
                   />
-                ) : (
-                  <p className="text-gray-500 text-center py-8">No readings available</p>
-                )}
+                  <LiveSensorChart
+                    liveReading={liveReading}
+                    historicalReadings={sensor.readings.slice(0, 10)}
+                    dataKey="humidity"
+                    title="Humidity"
+                    thresholds={{ warning: 90 }}
+                  />
+                </div>
               </CardContent>
             </Card>
           );

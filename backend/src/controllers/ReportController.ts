@@ -74,4 +74,17 @@ export class ReportController {
       reply.status(500).send({ success: false, error: error.message });
     }
   }
+
+  // Get sample user profile for demo
+  async getSampleUserProfile(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const result = await this.reportService.getSampleUserProfile();
+      
+      Logger.info('Sample user profile retrieved');
+      reply.send(result);
+    } catch (error: any) {
+      Logger.error('Get sample user profile failed', error);
+      reply.status(500).send({ success: false, error: error.message });
+    }
+  }
 }

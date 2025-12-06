@@ -9,7 +9,7 @@ import { AnalyticsData, Farmer, Sensor } from '../types';
 // TEMPORARY: Mock user data for investor demo. Restore after backend fixes.
 const DEMO_ADMIN = {
   id: 'demo-admin-001',
-  email: 'admin@barqata.com',
+  email: 'isackfardosa4@gmail.com',
   role: 'ADMIN' as const,
   name: 'Demo Admin',
   farmName: 'BARQATA HQ'

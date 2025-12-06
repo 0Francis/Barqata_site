@@ -77,7 +77,7 @@ export const Contact: React.FC = () => {
                 </div>
                 <div>
                   <p className="font-medium">Email</p>
-                  <p className="text-sm text-gray-600">fardosa.isack@barqata.org</p>
+                  <p className="text-sm text-gray-600">isackfardosa4@gmail.com</p>
                 </div>
               </div>
 

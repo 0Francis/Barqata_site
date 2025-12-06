@@ -218,10 +218,30 @@ export function useSensorSimulation(
       setLiveReadings(newReadings);
       setSensorStatuses(newStatuses);
       
-      // Add new alerts, keeping last 50
-      if (allAlerts.length > 0) {
-        setAlerts(prev => [...allAlerts, ...prev].slice(0, 50));
-      }
+      // Update alerts: remove alerts for sensors that are now normal, add new alerts
+      setAlerts(prev => {
+        // Get sensor IDs that currently have alerts
+        const sensorsWithNewAlerts = new Set(allAlerts.map(a => a.sensorId));
+        
+        // Filter out old alerts for sensors that are now back to normal
+        // Keep alerts only if the sensor still has an issue OR it's a different sensor
+        const filteredOldAlerts = prev.filter(oldAlert => {
+          // If this sensor has new alerts, remove old ones (will be replaced)
+          if (sensorsWithNewAlerts.has(oldAlert.sensorId)) {
+            return false;
+          }
+          // If this sensor is now ACTIVE (normal), remove its alerts
+          const currentStatus = newStatuses.get(oldAlert.sensorId);
+          if (currentStatus === 'ACTIVE') {
+            return false;
+          }
+          // Keep alerts for offline sensors or sensors not in current batch
+          return true;
+        });
+        
+        // Combine new alerts with filtered old alerts
+        return [...allAlerts, ...filteredOldAlerts].slice(0, 50);
+      });
     }, intervalMs);
 
     return () => {
