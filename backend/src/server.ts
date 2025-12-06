@@ -15,6 +15,8 @@ import { sensorRoutes } from './routes/sensors';
 import { adminRoutes } from './routes/admin';
 import { contactRoutes } from './routes/contact';
 import { taskRoutes } from './routes/tasks';
+import { coldStorageRoutes } from './routes/coldStorage';
+import { reportRoutes } from './routes/reports';
 import { Logger } from './utils/logger';
 import prisma from './config/database';
 
@@ -51,6 +53,8 @@ async function registerRoutes() {
   await fastify.register(adminRoutes, { prefix: '/api/admin' });
   await fastify.register(contactRoutes, { prefix: '/api/contact' });
   await fastify.register(taskRoutes, { prefix: '/api/tasks' });
+  await fastify.register(coldStorageRoutes, { prefix: '/api/cold-storage' });
+  await fastify.register(reportRoutes, { prefix: '/api/reports' });
 
   // Health check with DB connection test
   fastify.get('/health', async () => {

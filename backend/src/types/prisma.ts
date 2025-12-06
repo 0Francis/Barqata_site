@@ -34,3 +34,15 @@ export enum PaymentStatus {
   OVERDUE = 'OVERDUE',
   CANCELLED = 'CANCELLED'
 }
+
+export enum StorageTier {
+  PILOT = 'PILOT',
+  GROWTH = 'GROWTH',
+  ANCHOR = 'ANCHOR'
+}
+
+export enum StorageStatus {
+  ACTIVE = 'ACTIVE',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED'
+}

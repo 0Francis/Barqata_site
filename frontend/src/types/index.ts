@@ -88,3 +88,95 @@ export interface PaginatedResponse<T> extends ApiResponse<T[]> {
     totalPages: number;
   };
 }
+
+// Cold Storage Types
+export type StorageTier = 'PILOT' | 'GROWTH' | 'ANCHOR';
+export type StorageStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+
+export interface ColdStorage {
+  id: string;
+  farmerId: string;
+  productType: string;
+  quantity: number;
+  tier: StorageTier;
+  startDate: string;
+  endDate: string | null;
+  status: StorageStatus;
+  temperature: number | null;
+  currentTemp: number | null;
+  totalCharge: number;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ColdStoragePricing {
+  ratePerKgPerDay: number;
+  quantity: number;
+  estimatedDays: number;
+  estimatedCost: number;
+  currency: string;
+}
+
+export interface PricingTier {
+  tier: StorageTier;
+  name: string;
+  ratePerKgPerDay: number;
+  description: string;
+  features: string[];
+}
+
+export interface ProductType {
+  type: string;
+  recommendedTemp: number;
+  description: string;
+}
+
+export interface CreateColdStorageRequest {
+  productType: string;
+  quantity: number;
+  tier: StorageTier;
+  targetTemperature?: number;
+  durationDays?: number;
+  notes?: string;
+}
+
+// Report Types
+export interface SensorReportSummary {
+  totalReadings: number;
+  avgTemperature: number | null;
+  avgHumidity: number | null;
+  avgSoilMoisture: number | null;
+  minBatteryLevel: number | null;
+}
+
+export interface SensorReportAlerts {
+  highTempCount: number;
+  lowBatteryCount: number;
+  offlineEvents: number;
+}
+
+export interface DailyAverage {
+  date: string;
+  temperature: number | null;
+  humidity: number | null;
+  soilMoisture: number | null;
+}
+
+export interface SensorReport {
+  period: { start: string; end: string };
+  summary: SensorReportSummary;
+  alerts: SensorReportAlerts;
+  dailyAverages: DailyAverage[];
+}
+
+// Sensor Alert Types
+export interface SensorAlert {
+  sensorId: string;
+  sensorName: string;
+  type: 'warning' | 'critical';
+  message: string;
+  value: number;
+  threshold: number;
+  timestamp: Date;
+}

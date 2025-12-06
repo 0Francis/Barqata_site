@@ -24,6 +24,7 @@ model User {
   auditLogs     AuditLog[]
   refreshTokens RefreshToken[]
   hubs          Hub[]
+  coldStorage   ColdStorage[]
   
   @@map("users")
 }
@@ -196,4 +197,38 @@ enum PaymentStatus {
   PAID
   OVERDUE
   CANCELLED
+}
+
+enum StorageTier {
+  PILOT    // Small farmers, basic storage - 5 KES/kg/day
+  GROWTH   // Medium farmers, priority access - 10 KES/kg/day
+  ANCHOR   // Large farmers, premium features - 20 KES/kg/day
+}
+
+enum StorageStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+// Cold Storage Service - Optional service for farmers
+model ColdStorage {
+  id            String        @id @default(cuid())
+  farmerId      String
+  productType   String        // e.g., "vegetables", "dairy", "meat", "fruits"
+  quantity      Float         // in kilograms
+  tier          StorageTier
+  startDate     DateTime      @default(now())
+  endDate       DateTime?
+  status        StorageStatus @default(ACTIVE)
+  temperature   Float?        // target temperature in Celsius
+  currentTemp   Float?        // current monitored temperature
+  totalCharge   Float         @default(0)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  farmer        User          @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  
+  @@map("cold_storage")
 }

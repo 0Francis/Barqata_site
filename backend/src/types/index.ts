@@ -1,4 +1,4 @@
-import { UserRole, SensorType, SensorStatus, PaymentStatus } from './prisma';
+import { UserRole, SensorType, SensorStatus, PaymentStatus, StorageTier, StorageStatus } from './prisma';
 
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -82,4 +82,58 @@ export interface AnalyticsData {
   totalRevenue: number;
   pendingPayments: number;
   sensorReadingsToday: number;
+}
+
+// Cold Storage Types
+export interface CreateColdStorageRequest {
+  productType: string;
+  quantity: number;
+  tier: StorageTier;
+  targetTemperature?: number;
+  durationDays?: number;
+  notes?: string;
+}
+
+export interface UpdateColdStorageRequest {
+  quantity?: number;
+  status?: StorageStatus;
+  currentTemp?: number;
+  notes?: string;
+}
+
+export interface ColdStoragePricing {
+  ratePerKgPerDay: number;
+  quantity: number;
+  estimatedDays: number;
+  estimatedCost: number;
+  currency: string;
+}
+
+// Report Types
+export interface SensorReportSummary {
+  totalReadings: number;
+  avgTemperature: number | null;
+  avgHumidity: number | null;
+  avgSoilMoisture: number | null;
+  minBatteryLevel: number | null;
+}
+
+export interface SensorReportAlerts {
+  highTempCount: number;
+  lowBatteryCount: number;
+  offlineEvents: number;
+}
+
+export interface DailyAverage {
+  date: string;
+  temperature: number | null;
+  humidity: number | null;
+  soilMoisture: number | null;
+}
+
+export interface SensorReport {
+  period: { start: Date; end: Date };
+  summary: SensorReportSummary;
+  alerts: SensorReportAlerts;
+  dailyAverages: DailyAverage[];
 }

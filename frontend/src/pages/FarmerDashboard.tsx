@@ -1,9 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useSensors } from '../hooks/useSensors';
+import { useSensorSimulation } from '../hooks/useSensorSimulation';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { SensorChart } from '../components/charts/SensorChart';
+import { AlertBanner } from '../components/ui/AlertBanner';
+import { 
+  AddSensorModal, 
+  ColdStorageModal, 
+  ReportsModal, 
+  SettingsModal, 
+  SupportModal 
+} from '../components/modals';
 
 // TEMPORARY: Mock user data for investor demo. Restore after backend fixes.
 const DEMO_USER = {
@@ -18,7 +27,24 @@ export const FarmerDashboard: React.FC = () => {
   const { user: authUser } = useAuth();
   // TEMPORARY: Use mock user if no authenticated user (for investor demo)
   const user = authUser || DEMO_USER;
-  const { sensors, isLoading, error } = useSensors();
+  const { sensors, isLoading, error, refreshSensors } = useSensors();
+  
+  // Real-time sensor simulation
+  const { 
+    liveReadings, 
+    sensorStatuses, 
+    alerts, 
+    dismissAlert, 
+    clearAlerts,
+    isSimulating 
+  } = useSensorSimulation(sensors, 5000, true);
+
+  // Modal states
+  const [showAddSensor, setShowAddSensor] = useState(false);
+  const [showReports, setShowReports] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [showSupport, setShowSupport] = useState(false);
+  const [showColdStorage, setShowColdStorage] = useState(false);
 
   if (isLoading) {
     return (
@@ -43,11 +69,32 @@ export const FarmerDashboard: React.FC = () => {
 
   return (
     <div className="p-6 space-y-6">
+      {/* Real-time Alerts */}
+      <AlertBanner 
+        alerts={alerts} 
+        onDismiss={dismissAlert} 
+        onClearAll={clearAlerts}
+        maxVisible={3}
+      />
+
       <div className="fade-in">
-        <h1 className="text-3xl font-bold text-barqata-carbon-dark mb-2">
-          Welcome back, {user?.name}!
-        </h1>
-        <p className="text-gray-600">Here's what's happening on your farm today.</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-barqata-carbon-dark mb-2">
+              Welcome back, {user?.name}!
+            </h1>
+            <p className="text-gray-600">Here's what's happening on your farm today.</p>
+          </div>
+          {isSimulating && (
+            <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 px-3 py-1.5 rounded-full">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+              </span>
+              Live Monitoring
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Stats Grid */}
@@ -95,35 +142,76 @@ export const FarmerDashboard: React.FC = () => {
         </Card>
       </div>
 
-      {/* Recent Sensor Data */}
+      {/* Recent Sensor Data with Live Status */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {sensors.slice(0, 2).map(sensor => (
-          <Card key={sensor.id} className="slide-up">
-            <CardHeader>
-              <h3 className="text-lg font-semibold">{sensor.name}</h3>
-              <span className={`text-sm px-2 py-1 rounded-full ${
-                sensor.status === 'ACTIVE' 
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-red-100 text-red-800'
-              }`}>
-                {sensor.status}
-              </span>
-            </CardHeader>
-            <CardContent>
-              {sensor.readings.length > 0 ? (
-                <SensorChart
-                  readings={sensor.readings.slice(0, 24)}
-                  dataKey={sensor.type === 'SOIL_MOISTURE' ? 'soilMoisture' : 
-                          sensor.type === 'TEMPERATURE' ? 'temperature' : 
-                          sensor.type === 'HUMIDITY' ? 'humidity' : 'batteryLevel'}
-                  title={`${sensor.type.replace('_', ' ')} Readings`}
-                />
-              ) : (
-                <p className="text-gray-500 text-center py-8">No readings available</p>
-              )}
-            </CardContent>
-          </Card>
-        ))}
+        {sensors.slice(0, 2).map(sensor => {
+          const liveStatus = sensorStatuses.get(sensor.id) || 'ACTIVE';
+          const liveReading = liveReadings.get(sensor.id);
+          
+          return (
+            <Card key={sensor.id} className="slide-up">
+              <CardHeader>
+                <div className="flex items-center justify-between w-full">
+                  <h3 className="text-lg font-semibold">{sensor.name}</h3>
+                  <span className={`text-sm px-2 py-1 rounded-full ${
+                    liveStatus === 'ACTIVE' 
+                      ? 'bg-green-100 text-green-800'
+                      : liveStatus === 'WARNING'
+                      ? 'bg-yellow-100 text-yellow-800'
+                      : 'bg-red-100 text-red-800'
+                  }`}>
+                    {liveStatus}
+                  </span>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {/* Live Reading Display */}
+                {liveReading && (
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4 p-3 bg-gray-50 rounded-lg">
+                    {liveReading.temperature !== null && (
+                      <div className="text-center">
+                        <p className="text-xs text-gray-500">Temp</p>
+                        <p className="font-semibold">{liveReading.temperature.toFixed(1)}°C</p>
+                      </div>
+                    )}
+                    {liveReading.humidity !== null && (
+                      <div className="text-center">
+                        <p className="text-xs text-gray-500">Humidity</p>
+                        <p className="font-semibold">{liveReading.humidity.toFixed(1)}%</p>
+                      </div>
+                    )}
+                    {liveReading.soilMoisture !== null && (
+                      <div className="text-center">
+                        <p className="text-xs text-gray-500">Soil</p>
+                        <p className="font-semibold">{liveReading.soilMoisture.toFixed(1)}%</p>
+                      </div>
+                    )}
+                    {liveReading.batteryLevel !== null && (
+                      <div className="text-center">
+                        <p className="text-xs text-gray-500">Battery</p>
+                        <p className={`font-semibold ${liveReading.batteryLevel < 20 ? 'text-red-600' : ''}`}>
+                          {liveReading.batteryLevel.toFixed(0)}%
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+                
+                {sensor.readings.length > 0 ? (
+                  <SensorChart
+                    readings={sensor.readings.slice(0, 24)}
+                    dataKey={sensor.type === 'SOIL_MOISTURE' ? 'soilMoisture' : 
+                            sensor.type === 'TEMPERATURE' ? 'temperature' : 
+                            sensor.type === 'HUMIDITY' ? 'humidity' : 'batteryLevel'}
+                    title={`${sensor.type.replace('_', ' ')} Readings`}
+                  />
+                ) : (
+                  <p className="text-gray-500 text-center py-8">No readings available</p>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Quick Actions */}
@@ -132,26 +220,70 @@ export const FarmerDashboard: React.FC = () => {
           <h3 className="text-lg font-semibold">Quick Actions</h3>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <button 
+              onClick={() => setShowAddSensor(true)}
+              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center"
+            >
               <span className="text-2xl mb-2 block">➕</span>
               Add Sensor
             </button>
-            <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+            <button 
+              onClick={() => setShowReports(true)}
+              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center"
+            >
               <span className="text-2xl mb-2 block">📊</span>
               View Reports
             </button>
-            <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+            <button 
+              onClick={() => setShowColdStorage(true)}
+              className="p-4 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors text-center bg-blue-50/50"
+            >
+              <span className="text-2xl mb-2 block">❄️</span>
+              Cold Storage
+            </button>
+            <button 
+              onClick={() => setShowSettings(true)}
+              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center"
+            >
               <span className="text-2xl mb-2 block">⚙️</span>
               Settings
             </button>
-            <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+            <button 
+              onClick={() => setShowSupport(true)}
+              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center"
+            >
               <span className="text-2xl mb-2 block">📞</span>
               Support
             </button>
           </div>
         </CardContent>
       </Card>
+
+      {/* Modals */}
+      <AddSensorModal 
+        isOpen={showAddSensor} 
+        onClose={() => setShowAddSensor(false)}
+        onSuccess={refreshSensors}
+      />
+      <ReportsModal 
+        isOpen={showReports} 
+        onClose={() => setShowReports(false)}
+        sensors={sensors}
+      />
+      <ColdStorageModal
+        isOpen={showColdStorage}
+        onClose={() => setShowColdStorage(false)}
+        farmerId={user.id}
+      />
+      <SettingsModal 
+        isOpen={showSettings} 
+        onClose={() => setShowSettings(false)} 
+      />
+      <SupportModal 
+        isOpen={showSupport} 
+        onClose={() => setShowSupport(false)} 
+      />
     </div>
   );
 };
