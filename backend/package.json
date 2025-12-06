@@ -5,7 +5,7 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "npm run db:generate && nodemon src/server.ts",
-    "build": "npm run db:generate && tsc",
+    "build": "npm install --include=dev && npm run db:generate && tsc",
     "start": "node dist/server.js",
     "test": "vitest run",
     "test:watch": "vitest",
