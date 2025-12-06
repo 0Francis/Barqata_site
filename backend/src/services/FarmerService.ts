@@ -38,16 +38,21 @@ export class FarmerService {
     return Farmer.fromPrisma(userWithProfile);
   }
 
-  async getFarmerSensors(farmerId: string) {
-    const sensors = await this.sensorRepository.findByFarmerId(farmerId, true);
+  async getFarmerSensors(farmerId?: string) {
+    // TEMPORARY: If no farmerId, return all sensors for demo mode
+    const sensors = farmerId 
+      ? await this.sensorRepository.findByFarmerId(farmerId, true)
+      : await this.sensorRepository.findAll({ include: { readings: { take: 10, orderBy: { timestamp: 'desc' } } } });
     return {
       success: true,
       data: sensors
     };
   }
 
-  async getFarmerStats(farmerId: string) {
-    const sensorStats = await this.sensorRepository.getSensorStats(farmerId);
+  async getFarmerStats(farmerId?: string) {
+    const sensorStats = farmerId 
+      ? await this.sensorRepository.getSensorStats(farmerId)
+      : await this.sensorRepository.getSensorStats();
     
     // Get recent readings count (last 24 hours)
     const twentyFourHoursAgo = new Date();
@@ -55,7 +60,9 @@ export class FarmerService {
 
     // Since we can't easily count readings through Prisma in this structure,
     // we'll calculate a different metric
-    const farmerSensors = await this.sensorRepository.findByFarmerId(farmerId, false);
+    const farmerSensors = farmerId 
+      ? await this.sensorRepository.findByFarmerId(farmerId, false)
+      : [];
     const recentReadingsCount = farmerSensors.reduce((count: number, sensor: any) => {
       return count + (sensor.readings ? sensor.readings.length : 0);
     }, 0);

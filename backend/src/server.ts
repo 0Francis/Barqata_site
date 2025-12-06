@@ -1,11 +1,11 @@
 import dotenv from 'dotenv';
 import path from 'path';
 
-// Load environment variables - in production, Render provides them directly
-// In development, load from root .env file
-if (process.env.NODE_ENV !== 'production') {
-  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-}
+// Load environment variables from .env file (for local development)
+// In production (Render), env vars are provided directly - but loading .env won't hurt
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -24,19 +24,20 @@ const fastify = Fastify({
 
 // Register plugins
 async function registerPlugins() {
+  // CORS configuration - allow Vercel frontend
   await fastify.register(cors, {
-    origin: process.env.NODE_ENV === 'development' 
-      ? ['http://localhost:3000', 'http://127.0.0.1:3000']
-      : [
-          process.env.FRONTEND_URL!,
-          'https://barqata-mvp.vercel.app',
-          /\.vercel\.app$/  // Allow all Vercel preview deployments
-        ],
-    credentials: true
+    origin: [
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+      'https://barqata-mvp.vercel.app',
+      /\.vercel\.app$/  // Allow all Vercel preview deployments
+    ],
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
   });
 
-  // TEMPORARY: Simplified helmet config for investor demo
-  // The full CSP config was causing schema validation errors with newer plugin version
+  
   if (process.env.NODE_ENV !== 'development') {
     await fastify.register(helmet);
   }

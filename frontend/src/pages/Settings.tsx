@@ -4,8 +4,19 @@ import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 
+// TEMPORARY: Mock user data for investor demo. Restore after backend fixes.
+const DEMO_USER = {
+  id: 'demo-user-001',
+  email: 'demo@barqata.com',
+  role: 'FARMER' as const,
+  name: 'Demo User',
+  farmName: 'Merti Pilot Farm'
+};
+
 export const Settings: React.FC = () => {
-  const { user } = useAuth();
+  const { user: authUser } = useAuth();
+  // TEMPORARY: Use mock user if no authenticated user (for investor demo)
+  const user = authUser || DEMO_USER;
   const [activeTab, setActiveTab] = useState<'profile' | 'account' | 'notifications'>('profile');
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState('');

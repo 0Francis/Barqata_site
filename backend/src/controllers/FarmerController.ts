@@ -49,7 +49,8 @@ export class FarmerController {
 
   async getMySensors(request: FastifyRequest, reply: FastifyReply) {
     try {
-      const farmerId = request.user.id;
+      // TEMPORARY: Handle demo mode where user may not be authenticated
+      const farmerId = request.user?.id;
       
       const result = await this.farmerService.getFarmerSensors(farmerId);
       
@@ -65,7 +66,8 @@ export class FarmerController {
 
   async getMyStats(request: FastifyRequest, reply: FastifyReply) {
     try {
-      const farmerId = request.user.id;
+      // TEMPORARY: Handle demo mode where user may not be authenticated
+      const farmerId = request.user?.id;
       
       const stats = await this.farmerService.getFarmerStats(farmerId);
       

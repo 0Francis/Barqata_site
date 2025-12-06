@@ -2,14 +2,12 @@ import { FastifyInstance } from 'fastify';
 import { contactFormSchema } from '../utils/validation';
 import { Logger } from '../utils/logger';
 import { ContactRepository } from '../repositories/ContactRepository';
-import { authenticate } from '../middleware/auth';
+import { authenticate, requireRole } from '../middleware/auth';
 import nodemailer from 'nodemailer';
 
 // TODO: Update target email before deployment
-const TARGET_EMAIL = 'francis.wainaina@strathmore.edu';
+const TARGET_EMAIL = process.env.CONTACT_EMAIL || 'isackfardosa4@gmail.com';
 
-// Email transporter configuration
-// TEMPORARY: Using environment variables for SMTP configuration
 const createTransporter = () => {
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
@@ -101,7 +99,7 @@ export async function contactRoutes(fastify: FastifyInstance) {
       });
     }
     try {
-      const contactData = request.body as any;
+      const contactData = parseResult.data;
       Logger.info('Contact form submission received', {
         email: contactData.email,
         subject: contactData.subject,

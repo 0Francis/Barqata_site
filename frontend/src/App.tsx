@@ -32,6 +32,8 @@ function App() {
             {/* TEMPORARY: Demo routes - direct access without auth for investor demo */}
             <Route path="/admin-dashboard" element={<AdminDashboard />} />
             <Route path="/farmer-dashboard" element={<FarmerDashboard />} />
+            <Route path="/demo-sensors" element={<Sensors />} />
+            <Route path="/demo-settings" element={<Settings />} />
 
             {/* Protected routes - kept for future use after demo */}
             <Route 

@@ -61,9 +61,9 @@ export const Navbar: React.FC = () => {
               Farmer Dashboard
             </Link>
             <Link
-              to="/sensors"
+              to="/demo-sensors"
               className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/sensors') 
+                isActive('/demo-sensors') 
                   ? 'bg-primary text-white' 
                   : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
               }`}
@@ -141,10 +141,10 @@ export const Navbar: React.FC = () => {
               Farmer Dashboard
             </Link>
             <Link
-              to="/sensors"
+              to="/demo-sensors"
               onClick={() => setMobileMenuOpen(false)}
               className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive('/sensors') 
+                isActive('/demo-sensors') 
                   ? 'bg-primary text-white' 
                   : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
               }`}
