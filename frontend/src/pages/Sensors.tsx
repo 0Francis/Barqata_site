@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import { useSensors } from '../hooks/useSensors';
+import { useSensorSimulation } from '../hooks/useSensorSimulation';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { SensorChart } from '../components/charts/SensorChart';
+import { LiveSensorChart } from '../components/charts/LiveSensorChart';
+import { AlertBanner } from '../components/ui/AlertBanner';
 
 export const Sensors: React.FC = () => {
   const { sensors, isLoading, error, refreshSensors } = useSensors();
+  const { liveReadings, sensorStatuses, alerts, dismissAlert, clearAlerts, isSimulating } = useSensorSimulation(sensors, 5000, true);
   const [selectedSensor, setSelectedSensor] = useState<string | null>(null);
   const [timeRange, setTimeRange] = useState<'1d' | '7d' | '30d'>('7d');
 
@@ -56,6 +60,14 @@ export const Sensors: React.FC = () => {
 
   return (
     <div className="p-6 space-y-6">
+      {/* Alerts */}
+      <AlertBanner 
+        alerts={alerts} 
+        onDismiss={dismissAlert} 
+        onClearAll={clearAlerts}
+        maxVisible={3}
+      />
+
       <div className="fade-in">
         <div className="flex justify-between items-center">
           <div>
@@ -64,9 +76,20 @@ export const Sensors: React.FC = () => {
             </h1>
             <p className="text-gray-600">Monitor and manage all your farm sensors</p>
           </div>
-          <Button onClick={refreshSensors}>
-            Refresh Data
-          </Button>
+          <div className="flex items-center gap-4">
+            {isSimulating && (
+              <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 px-3 py-1.5 rounded-full">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                </span>
+                Live
+              </div>
+            )}
+            <Button onClick={refreshSensors}>
+              Refresh Data
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -146,6 +169,54 @@ export const Sensors: React.FC = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
+                  {/* Live Reading Display */}
+                  {liveReadings.get(selectedSensorData.id) && (
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200">
+                      <div className="text-center">
+                        <p className="text-xs text-gray-500">🌡️ Temperature</p>
+                        <p className="text-xl font-bold text-orange-600">
+                          {liveReadings.get(selectedSensorData.id)?.temperature?.toFixed(1) || 'N/A'}°C
+                        </p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-xs text-gray-500">💨 Humidity</p>
+                        <p className="text-xl font-bold text-blue-600">
+                          {liveReadings.get(selectedSensorData.id)?.humidity?.toFixed(1) || 'N/A'}%
+                        </p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-xs text-gray-500">💧 Soil Moisture</p>
+                        <p className="text-xl font-bold text-green-600">
+                          {liveReadings.get(selectedSensorData.id)?.soilMoisture?.toFixed(1) || 'N/A'}%
+                        </p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-xs text-gray-500">🔋 Battery</p>
+                        <p className={`text-xl font-bold ${(liveReadings.get(selectedSensorData.id)?.batteryLevel || 100) < 20 ? 'text-red-600' : 'text-gray-700'}`}>
+                          {liveReadings.get(selectedSensorData.id)?.batteryLevel?.toFixed(0) || 'N/A'}%
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Live Charts */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <LiveSensorChart
+                      liveReading={liveReadings.get(selectedSensorData.id)}
+                      historicalReadings={selectedSensorData.readings.slice(0, 10)}
+                      dataKey="temperature"
+                      title="Temperature (Live)"
+                      thresholds={{ warning: 35, critical: 40 }}
+                    />
+                    <LiveSensorChart
+                      liveReading={liveReadings.get(selectedSensorData.id)}
+                      historicalReadings={selectedSensorData.readings.slice(0, 10)}
+                      dataKey="humidity"
+                      title="Humidity (Live)"
+                      thresholds={{ warning: 90 }}
+                    />
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                     <div className="bg-gray-50 p-4 rounded-lg">
                       <p className="text-sm text-gray-600">Installed</p>
@@ -168,7 +239,7 @@ export const Sensors: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Sensor Chart */}
+                  {/* Historical Sensor Chart */}
                   {selectedSensorData.readings.length > 0 ? (
                     <SensorChart
                       readings={selectedSensorData.readings}

@@ -1,14 +1,47 @@
 # BARQATA - Smart Farming Platform
 
-BARQATA is a full-stack smart farming platform built with React, TypeScript, Fastify, and Prisma.
+BARQATA is a full-stack smart farming platform built with React, TypeScript, Fastify, and Prisma. It provides solar-powered IoT sensor monitoring for smallholder farmers in arid and semi-arid regions of Kenya.
+
+## Project Summary
+
+### What This Demo Does
+This MVP demonstrates the core capabilities of the BARQATA platform:
+
+1. **Live Sensor Simulation** - Real-time sensor data visualization with simulated readings that update every 5 seconds, showing temperature, humidity, soil moisture, and battery levels.
+
+2. **Smart Alerts** - Threshold-based alerts that appear when sensor readings exceed normal parameters (e.g., temperature > 35°C) and automatically clear when readings return to normal.
+
+3. **User Profile Reports** - Comprehensive farmer profiles extracted from the database showing sensor stats, usage patterns, and cold storage bookings.
+
+4. **Cold Storage Service** - Tier-based cold storage booking system (Pilot, Growth, Anchor) with pricing calculator and booking management.
+
+5. **Interactive Dashboard** - Quick action buttons for adding sensors, viewing reports, booking cold storage, accessing settings, and contacting support.
+
+### What It Does in Production
+In a live deployment with physical sensors:
+
+1. **Real Sensor Data** - IoT sensors transmit actual environmental data via LoRaWAN/cellular to the cloud backend.
+
+2. **Predictive Analytics** - Machine learning models analyze historical data to predict crop yields, optimal irrigation schedules, and pest/disease outbreaks.
+
+3. **SMS/Push Alerts** - Critical alerts sent via SMS to farmers without smartphones, push notifications for app users.
+
+4. **Cold Chain Integration** - Real-time temperature monitoring of cold storage facilities with automated alerts for temperature excursions.
+
+5. **Payment Integration** - M-Pesa integration for subscription payments and cold storage fees.
+
+6. **Offline-First PWA** - Progressive Web App that works offline and syncs when connectivity is restored.
 
 ## Features
 
-- Real-time sensor monitoring
-- Data analytics and visualization
-- Farm management tools
-- JWT authentication with token rotation
-- Rate limiting and caching
+- **Real-time sensor monitoring** with live updating charts
+- **Smart alert system** with auto-clearing when readings normalize
+- **Cold storage booking** with tier-based pricing
+- **User profile reports** with usage analytics
+- **Data analytics and visualization** using Recharts
+- **Farm management tools** for sensor and hub management
+- **JWT authentication** with token rotation
+- **Rate limiting and caching** for performance
 
 ## Quick Start
 

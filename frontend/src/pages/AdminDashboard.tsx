@@ -6,19 +6,9 @@ import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { AnalyticsChart } from '../components/charts/AnalyticsChart';
 import { AnalyticsData, Farmer, Sensor } from '../types';
 
-// TEMPORARY: Mock user data for investor demo. Restore after backend fixes.
-const DEMO_ADMIN = {
-  id: 'demo-admin-001',
-  email: 'isackfardosa4@gmail.com',
-  role: 'ADMIN' as const,
-  name: 'Demo Admin',
-  farmName: 'BARQATA HQ'
-};
-
 export const AdminDashboard: React.FC = () => {
   const { user: authUser } = useAuth();
-  // TEMPORARY: Use mock user if no authenticated user (for investor demo)
-  const user = authUser || DEMO_ADMIN;
+  const adminName = authUser?.name || 'Admin';
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [recentFarmers, setRecentFarmers] = useState<Farmer[]>([]);
   const [sensorStatus, setSensorStatus] = useState<any[]>([]);
@@ -82,7 +72,7 @@ export const AdminDashboard: React.FC = () => {
         <h1 className="text-3xl font-bold text-barqata-carbon-dark mb-2">
           Admin Dashboard
         </h1>
-        <p className="text-gray-600">Welcome back, {user?.name}. Here's your system overview.</p>
+        <p className="text-gray-600">Welcome back, {adminName}. Here's your system overview.</p>
       </div>
 
       {/* Analytics Grid */}

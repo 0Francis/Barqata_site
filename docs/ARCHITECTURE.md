@@ -113,6 +113,22 @@ In-memory fallback when Redis unavailable.
 - `GET /api/farmers` - Farmer list (admin)
 - `GET /api/admin/analytics` - Dashboard stats
 
+### Cold Storage
+- `GET /api/cold-storage/pricing` - Get tier pricing
+- `GET /api/cold-storage/products` - Get product types
+- `POST /api/cold-storage/calculate` - Calculate storage cost
+- `GET/POST /api/cold-storage/bookings` - Manage bookings
+
+### Reports
+- `GET /api/reports/sensors` - Sensor report with aggregates
+- `GET /api/reports/sensors/export` - Export CSV
+- `GET /api/reports/sensors/:id/stats` - Individual sensor stats
+- `GET /api/reports/cold-storage` - Cold storage report
+- `GET /api/reports/sample-user` - Sample user profile (demo)
+
+### Contact
+- `POST /api/contact/send` - Send contact form email
+
 ### Tasks
 - `POST /api/tasks/clean-cache` - Cache cleanup
 - `POST /api/tasks/clean-tokens` - Token cleanup
@@ -151,16 +167,36 @@ Barqata_Mvp/
 ├── docs/
 └── vercel.json
 ```
-To Restore After Demo
-Set DEMO_MODE = false in 
-ProtectedRoute.tsx
-Uncomment useAuth imports and usage in 
-Home.tsx
-, 
-Navbar.tsx
-Remove mock user fallbacks from 
-FarmerDashboard.tsx
- and 
-AdminDashboard.tsx
-Remove direct demo routes from 
-App.tsx
+
+## New Features (MVP 0.1)
+
+### Live Sensor Simulation
+- `useSensorSimulation` hook generates realistic sensor readings every 5 seconds
+- Threshold-based alerts for temperature, humidity, soil moisture, battery
+- Alerts auto-clear when readings return to normal parameters
+
+### Live Charts
+- `LiveSensorChart` component accumulates readings over time
+- Real-time updates with animated indicators
+- Threshold reference lines for warning/critical levels
+
+### Cold Storage Service
+- Tier-based pricing (Pilot: KES 3/kg/day, Growth: KES 2.5, Anchor: KES 2)
+- Product type support (Vegetables, Fruits, Dairy, Meat, Fish)
+- Booking management with status tracking
+
+### User Profile Reports
+- Sample user extraction from database
+- Comprehensive stats: sensors, readings, cold storage
+- 30-day sensor report with daily averages
+
+## To Restore After Demo
+
+1. Set `DEMO_MODE = false` in `ProtectedRoute.tsx`
+2. Uncomment `useAuth` imports and usage in `Home.tsx`, `Navbar.tsx`
+3. Remove mock user fallbacks from `FarmerDashboard.tsx` and `AdminDashboard.tsx`
+4. Remove direct demo routes from `App.tsx`
+
+## Contact
+
+All contact forms and support requests are sent to: **isackfardosa4@gmail.com**

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useSensors } from '../hooks/useSensors';
 import { useSensorSimulation } from '../hooks/useSensorSimulation';
+import { useSampleUser } from '../hooks/useSampleUser';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { SensorChart } from '../components/charts/SensorChart';
@@ -15,19 +16,15 @@ import {
   SupportModal 
 } from '../components/modals';
 
-// TEMPORARY: Mock user data for investor demo. Restore after backend fixes.
-const DEMO_USER = {
-  id: 'demo-farmer-001',
-  email: 'demo.farmer@barqata.com',
-  role: 'FARMER' as const,
-  name: 'Demo Farmer',
-  farmName: 'Merti Pilot Farm'
-};
-
 export const FarmerDashboard: React.FC = () => {
   const { user: authUser } = useAuth();
-  // TEMPORARY: Use mock user if no authenticated user (for investor demo)
-  const user = authUser || DEMO_USER;
+  const { userProfile } = useSampleUser();
+  
+  // Use real user from DB if available, fallback to auth user
+  const displayName = userProfile?.user?.name || authUser?.name || 'Farmer';
+  const farmName = userProfile?.user?.farmName || 'Farm';
+  const userId = userProfile?.user?.id || authUser?.id || 'demo';
+  
   const { sensors, isLoading, error, refreshSensors } = useSensors();
   
   // Real-time sensor simulation
@@ -82,7 +79,7 @@ export const FarmerDashboard: React.FC = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-barqata-carbon-dark mb-2">
-              Welcome back, {user?.name}!
+              Welcome back, {displayName}!
             </h1>
             <p className="text-gray-600">Here's what's happening on your farm today.</p>
           </div>
@@ -136,7 +133,7 @@ export const FarmerDashboard: React.FC = () => {
               </div>
               <div>
                 <p className="text-sm text-gray-600">Farm Size</p>
-                <p className="text-2xl font-bold text-barqata-carbon-dark">{user?.farmName}</p>
+                <p className="text-2xl font-bold text-barqata-carbon-dark">{farmName}</p>
               </div>
             </div>
           </CardContent>
@@ -281,7 +278,7 @@ export const FarmerDashboard: React.FC = () => {
       <ColdStorageModal
         isOpen={showColdStorage}
         onClose={() => setShowColdStorage(false)}
-        farmerId={user.id}
+        farmerId={userId}
       />
       <SettingsModal 
         isOpen={showSettings} 
