@@ -17,7 +17,7 @@ export default defineConfig({
         theme_color: '#2E7D32',
         icons: [
           {
-            src: 'assets/BarqataLogo3.0.png',
+            src: 'BarqataLogo.png',
             sizes: '192x192',
             type: 'image/png'
           }

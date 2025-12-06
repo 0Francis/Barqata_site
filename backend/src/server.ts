@@ -1,8 +1,11 @@
 import dotenv from 'dotenv';
 import path from 'path';
 
-// Load environment variables from root .env file
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+// Load environment variables - in production, Render provides them directly
+// In development, load from root .env file
+if (process.env.NODE_ENV !== 'production') {
+  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+}
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
