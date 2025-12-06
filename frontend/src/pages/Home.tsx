@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import { ContactForm } from '../components/ContactForm';
+
+// TEMPORARY: Authentication bypass for investor demo. Restore after backend fixes.
+// Original import: import { useAuth } from '../hooks/useAuth';
 
 export const Home: React.FC = () => {
-  const { user } = useAuth();
+  // TEMPORARY: Authentication bypass for investor demo. Restore after backend fixes.
+  // const { user } = useAuth();
   const [showContactForm, setShowContactForm] = useState(false);
 
   const features = [
@@ -38,7 +42,7 @@ export const Home: React.FC = () => {
 
   return (
     <div className="min-h-screen fade-in">
-      {/* Hero Section */}
+      {/* Hero Section - TEMPORARY: Modified for investor demo */}
       <section className="bg-gradient-to-br from-primary-50 to-accent-50 py-20">
         <div className="max-w-6xl mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -50,39 +54,24 @@ export const Home: React.FC = () => {
                 BARQATA's Solar-Powered Micro-Enterprise Hub provides irrigation, cold storage, 
                 and sensor-driven insights, made accessible through a PAYG model for smallholder farmers.
               </p>
-              <div className="flex flex-wrap gap-4">
-                {user ? (
-                  user.role === 'ADMIN' ? (
-                    <Link 
-                      to="/admin" 
-                      className="px-8 py-4 bg-primary text-white rounded-lg font-semibold hover:bg-primary-700 transition-all hover:shadow-lg transform hover:-translate-y-0.5"
-                    >
-                      Admin Dashboard
-                    </Link>
-                  ) : (
-                    <Link 
-                      to="/dashboard" 
-                      className="px-8 py-4 bg-primary text-white rounded-lg font-semibold hover:bg-primary-700 transition-all hover:shadow-lg transform hover:-translate-y-0.5"
-                    >
-                      Farmer Portal
-                    </Link>
-                  )
-                ) : (
-                  <>
-                    <Link 
-                      to="/login" 
-                      className="px-8 py-4 bg-primary text-white rounded-lg font-semibold hover:bg-primary-700 transition-all hover:shadow-lg transform hover:-translate-y-0.5"
-                    >
-                      Get Started
-                    </Link>
-                    <button 
-                      onClick={() => setShowContactForm(true)}
-                      className="px-8 py-4 bg-accent text-white rounded-lg font-semibold hover:bg-accent-600 transition-all hover:shadow-lg transform hover:-translate-y-0.5"
-                    >
-                      Contact Us
-                    </button>
-                  </>
-                )}
+              {/* TEMPORARY: Demo navigation buttons - Replace with auth-based navigation after backend fixes */}
+              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                <Link 
+                  to="/admin-dashboard" 
+                  className="px-8 py-4 bg-primary text-white rounded-xl font-semibold text-center
+                    hover:bg-primary-700 transition-all duration-300 hover:shadow-xl 
+                    transform hover:-translate-y-1 hover:scale-105"
+                >
+                  Admin Dashboard
+                </Link>
+                <Link 
+                  to="/farmer-dashboard" 
+                  className="px-8 py-4 bg-accent text-white rounded-xl font-semibold text-center
+                    hover:bg-accent-600 transition-all duration-300 hover:shadow-xl 
+                    transform hover:-translate-y-1 hover:scale-105"
+                >
+                  Farmer Dashboard
+                </Link>
               </div>
             </div>
             <div className="relative">
@@ -178,7 +167,7 @@ export const Home: React.FC = () => {
               <blockquote className="text-lg italic mb-4">
                 "BARQATA's solar irrigation helped me increase my tomato yield by 300% while reducing water usage. The Pay-As-You-Grow model made it affordable from day one."
               </blockquote>
-              <div className="font-semibold">— Amina Hussein, Merti Farmer</div>
+              <div className="font-semibold">Amina Hussein, Merti Farmer</div>
             </div>
           </div>
         </div>
@@ -191,18 +180,28 @@ export const Home: React.FC = () => {
           <p className="text-xl text-green-100 mb-8">
             Join the growing community of farmers harnessing solar power for sustainable agriculture
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            {!user && (
-              <Link 
-                to="/login" 
-                className="px-8 py-4 bg-white text-primary rounded-lg font-semibold hover:bg-gray-100 transition-all hover:shadow-lg transform hover:-translate-y-0.5"
-              >
-                Start Your Journey
-              </Link>
-            )}
+          <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-4">
+            <Link 
+              to="/admin-dashboard" 
+              className="px-8 py-4 bg-white text-primary rounded-xl font-semibold 
+                hover:bg-gray-100 transition-all duration-300 hover:shadow-xl 
+                transform hover:-translate-y-1 hover:scale-105"
+            >
+              Admin Dashboard
+            </Link>
+            <Link 
+              to="/farmer-dashboard" 
+              className="px-8 py-4 bg-accent text-white rounded-xl font-semibold 
+                hover:bg-accent-600 transition-all duration-300 hover:shadow-xl 
+                transform hover:-translate-y-1 hover:scale-105"
+            >
+              Farmer Dashboard
+            </Link>
             <button 
               onClick={() => setShowContactForm(true)}
-              className="px-8 py-4 bg-accent text-white rounded-lg font-semibold hover:bg-accent-600 transition-all hover:shadow-lg transform hover:-translate-y-0.5"
+              className="px-8 py-4 bg-white/20 backdrop-blur text-white border-2 border-white/50 
+                rounded-xl font-semibold hover:bg-white/30 transition-all duration-300 
+                hover:shadow-xl transform hover:-translate-y-1 hover:scale-105"
             >
               Get In Touch
             </button>
@@ -214,17 +213,7 @@ export const Home: React.FC = () => {
       {showContactForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-            {/* ContactForm component would go here */}
-            <div className="p-6">
-              <h3 className="text-2xl font-bold mb-4">Contact Us</h3>
-              <p className="mb-6">We'll get back to you as soon as possible.</p>
-              <button 
-                onClick={() => setShowContactForm(false)}
-                className="w-full bg-primary text-white py-2 px-4 rounded-lg hover:bg-primary-700 transition-colors"
-              >
-                Close
-              </button>
-            </div>
+            <ContactForm onClose={() => setShowContactForm(false)} />
           </div>
         </div>
       )}

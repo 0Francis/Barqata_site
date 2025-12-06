@@ -5,8 +5,19 @@ import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { SensorChart } from '../components/charts/SensorChart';
 
+// TEMPORARY: Mock user data for investor demo. Restore after backend fixes.
+const DEMO_USER = {
+  id: 'demo-farmer-001',
+  email: 'demo.farmer@barqata.com',
+  role: 'FARMER' as const,
+  name: 'Demo Farmer',
+  farmName: 'Merti Pilot Farm'
+};
+
 export const FarmerDashboard: React.FC = () => {
-  const { user } = useAuth();
+  const { user: authUser } = useAuth();
+  // TEMPORARY: Use mock user if no authenticated user (for investor demo)
+  const user = authUser || DEMO_USER;
   const { sensors, isLoading, error } = useSensors();
 
   if (isLoading) {

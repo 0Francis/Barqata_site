@@ -1,15 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../hooks/useAuth';
+
+// TEMPORARY: Authentication bypass for investor demo. Restore after backend fixes.
+// Original import: import { useAuth } from '../../hooks/useAuth';
 
 export const Navbar: React.FC = () => {
-  const { user, logout } = useAuth();
+  // TEMPORARY: Authentication bypass for investor demo. Restore after backend fixes.
+  // const { user, logout } = useAuth();
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <nav className="bg-gradient-to-r from-primary-600 to-primary-500 text-white shadow-md">
+    // TEMPORARY: Updated navbar styling for investor demo - background #fbfbeb, no harsh shadows
+    <nav className="bg-[#fbfbeb] text-gray-800 shadow-sm border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
@@ -19,88 +24,147 @@ export const Navbar: React.FC = () => {
                 alt="BARQATA" 
                 className="h-8 w-8"
               />
-              <span className="font-bold text-xl">BARQATA</span>
+              <span className="font-bold text-xl text-primary">BARQATA</span>
             </Link>
           </div>
 
-          <div className="flex items-center space-x-4">
-            {user ? (
-              <>
-                <Link
-                  to={user.role === 'ADMIN' ? '/admin' : '/dashboard'}
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    isActive('/dashboard') || isActive('/admin') 
-                      ? 'bg-barqata-lime-accent text-barqata-carbon-dark' 
-                      : 'hover:bg-green-700'
-                  }`}
-                >
-                  {user.role === 'ADMIN' ? 'Admin Dashboard' : 'My Dashboard'}
-                </Link>
-                
-                {user.role === 'ADMIN' && (
-                  <Link
-                    to="/farmers"
-                    className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                      isActive('/farmers') 
-                        ? 'bg-barqata-lime-accent text-barqata-carbon-dark' 
-                        : 'hover:bg-green-700'
-                    }`}
-                  >
-                    Farmers
-                  </Link>
-                )}
+          {/* Desktop Navigation - TEMPORARY: Demo navigation without auth */}
+          <div className="hidden md:flex items-center space-x-4">
+            <Link
+              to="/"
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                isActive('/') 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Home
+            </Link>
+            <Link
+              to="/admin-dashboard"
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                isActive('/admin-dashboard') 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Admin Dashboard
+            </Link>
+            <Link
+              to="/farmer-dashboard"
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                isActive('/farmer-dashboard') 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Farmer Dashboard
+            </Link>
+            <Link
+              to="/sensors"
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                isActive('/sensors') 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Sensors
+            </Link>
+            <Link
+              to="/contact"
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                isActive('/contact') 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Contact
+            </Link>
+          </div>
 
-                <Link
-                  to="/sensors"
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    isActive('/sensors') 
-                      ? 'bg-barqata-lime-accent text-barqata-carbon-dark' 
-                      : 'hover:bg-green-700'
-                  }`}
-                >
-                  Sensors
-                </Link>
-
-                <Link
-                  to="/settings"
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    isActive('/settings') 
-                      ? 'bg-barqata-lime-accent text-barqata-carbon-dark' 
-                      : 'hover:bg-green-700'
-                  }`}
-                >
-                  Settings
-                </Link>
-
-                <div className="flex items-center space-x-2">
-                  <span className="text-sm">Hello, {user.name}</span>
-                  <button
-                    onClick={logout}
-                    className="px-3 py-2 rounded-md text-sm font-medium bg-accent text-white hover:bg-accent-600 transition-colors shadow-sm"
-                  >
-                    Logout
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="flex items-center space-x-2">
-                <Link
-                  to="/login"
-                  className="px-3 py-2 rounded-md text-sm font-medium hover:bg-green-700 transition-colors"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  className="px-3 py-2 rounded-md text-sm font-medium bg-barqata-lime-accent text-barqata-carbon-dark hover:bg-lime-200 transition-colors"
-                >
-                  Register
-                </Link>
-              </div>
-            )}
+          {/* Mobile menu button */}
+          <div className="md:hidden flex items-center">
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-md text-gray-700 hover:bg-gray-100 transition-colors"
+            >
+              <span className="sr-only">Open menu</span>
+              {mobileMenuOpen ? (
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Mobile Navigation Menu */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-[#fbfbeb] border-t border-gray-100">
+          <div className="px-4 py-3 space-y-2">
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
+                isActive('/') 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Home
+            </Link>
+            <Link
+              to="/admin-dashboard"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
+                isActive('/admin-dashboard') 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Admin Dashboard
+            </Link>
+            <Link
+              to="/farmer-dashboard"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
+                isActive('/farmer-dashboard') 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Farmer Dashboard
+            </Link>
+            <Link
+              to="/sensors"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
+                isActive('/sensors') 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Sensors
+            </Link>
+            <Link
+              to="/contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
+                isActive('/contact') 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Contact
+            </Link>
+          </div>
+        </div>
+      )}
     </nav>
   );
 };

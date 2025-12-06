@@ -1,3 +1,8 @@
+import dotenv from 'dotenv';
+import path from 'path';
+
+// Load environment variables from root .env file
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -23,16 +28,11 @@ async function registerPlugins() {
     credentials: true
   });
 
-  await fastify.register(helmet, {
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
-        scriptSrc: ["'self'"],
-        imgSrc: ["'self'", "data:", "https:"]
-      }
-    }
-  });
+  // TEMPORARY: Simplified helmet config for investor demo
+  // The full CSP config was causing schema validation errors with newer plugin version
+  if (process.env.NODE_ENV !== 'development') {
+    await fastify.register(helmet);
+  }
 }
 
 // Register routes

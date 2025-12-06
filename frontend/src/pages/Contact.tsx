@@ -56,7 +56,7 @@ export const Contact: React.FC = () => {
                 </div>
                 <div>
                   <p className="font-medium">Email</p>
-                  <p className="text-sm text-gray-600">support@barqata.com</p>
+                  <p className="text-sm text-gray-600">fardosa.isack@barqata.org</p>
                 </div>
               </div>
 
@@ -66,7 +66,7 @@ export const Contact: React.FC = () => {
                 </div>
                 <div>
                   <p className="font-medium">Phone</p>
-                  <p className="text-sm text-gray-600">+254 700 000 000</p>
+                  <p className="text-sm text-gray-600">+254 746 253743</p>
                 </div>
               </div>
 
@@ -176,7 +176,7 @@ export const Contact: React.FC = () => {
           </Card>
 
           {/* FAQ Section */}
-          <Card className="slide-up mt-8">
+          {/* <Card className="slide-up mt-8">
             <CardHeader>
               <h3 className="text-lg font-semibold">Frequently Asked Questions</h3>
             </CardHeader>
@@ -209,7 +209,7 @@ export const Contact: React.FC = () => {
                 </p>
               </div>
             </CardContent>
-          </Card>
+          </Card> */}
         </div>
       </div>
     </div>

@@ -13,6 +13,9 @@ import { Settings } from './pages/Settings';
 import { Contact } from './pages/Contact';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
+// TEMPORARY: Authentication bypass for investor demo. Restore after backend fixes.
+// Added direct routes for /admin-dashboard and /farmer-dashboard without auth guards
+
 function App() {
   return (
     <AuthProvider>
@@ -26,7 +29,11 @@ function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/contact" element={<Contact />} />
 
-            {/* Protected routes */}
+            {/* TEMPORARY: Demo routes - direct access without auth for investor demo */}
+            <Route path="/admin-dashboard" element={<AdminDashboard />} />
+            <Route path="/farmer-dashboard" element={<FarmerDashboard />} />
+
+            {/* Protected routes - kept for future use after demo */}
             <Route 
               path="/dashboard" 
               element={

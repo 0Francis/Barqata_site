@@ -2,28 +2,31 @@ import { FastifyInstance } from 'fastify';
 import { SensorController } from '../controllers/SensorController';
 import { authenticate, requireRole } from '../middleware/auth';
 
+// TEMPORARY: Authentication bypass for investor demo. Restore after backend fixes.
+const DEMO_MODE = true;
+
 const sensorController = new SensorController();
 
 export async function sensorRoutes(fastify: FastifyInstance) {
-  // All authenticated users can access these
+  // TEMPORARY: Demo mode - no auth required for read operations
   fastify.get('/', {
-    preHandler: authenticate,
+    preHandler: DEMO_MODE ? [] : [authenticate],
     handler: sensorController.getAllSensors.bind(sensorController)
   });
 
   fastify.get('/:id', {
-    preHandler: authenticate,
+    preHandler: DEMO_MODE ? [] : [authenticate],
     handler: sensorController.getSensorById.bind(sensorController)
   });
 
   fastify.get('/:id/readings', {
-    preHandler: authenticate,
+    preHandler: DEMO_MODE ? [] : [authenticate],
     handler: sensorController.getSensorReadings.bind(sensorController)
   });
 
   // Farmer-only routes
   fastify.post('/', {
-    preHandler: [authenticate, requireRole('FARMER')],
+    preHandler: DEMO_MODE ? [requireRole('FARMER')] : [authenticate, requireRole('FARMER')],
     handler: sensorController.createSensor.bind(sensorController)
   });
 

@@ -12,7 +12,8 @@ export class SensorController {
 
   async getAllSensors(request: FastifyRequest, reply: FastifyReply) {
     try {
-      const farmerId = request.user.role === 'FARMER' ? request.user.id : undefined;
+      // TEMPORARY: Handle demo mode where user may not be authenticated
+      const farmerId = request.user?.role === 'FARMER' ? request.user.id : undefined;
       
       const result = await this.sensorService.getSensors(farmerId);
       

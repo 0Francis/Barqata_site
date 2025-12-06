@@ -151,3 +151,16 @@ Barqata_Mvp/
 ├── docs/
 └── vercel.json
 ```
+To Restore After Demo
+Set DEMO_MODE = false in 
+ProtectedRoute.tsx
+Uncomment useAuth imports and usage in 
+Home.tsx
+, 
+Navbar.tsx
+Remove mock user fallbacks from 
+FarmerDashboard.tsx
+ and 
+AdminDashboard.tsx
+Remove direct demo routes from 
+App.tsx
