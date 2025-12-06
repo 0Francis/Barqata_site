@@ -24,7 +24,11 @@ async function registerPlugins() {
   await fastify.register(cors, {
     origin: process.env.NODE_ENV === 'development' 
       ? ['http://localhost:3000', 'http://127.0.0.1:3000']
-      : [process.env.FRONTEND_URL!],
+      : [
+          process.env.FRONTEND_URL!,
+          'https://barqata-mvp.vercel.app',
+          /\.vercel\.app$/  // Allow all Vercel preview deployments
+        ],
     credentials: true
   });
 
