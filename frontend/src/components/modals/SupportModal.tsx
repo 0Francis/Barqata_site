@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
+import { apiService } from '../../services/api';
 
 interface SupportModalProps {
   isOpen: boolean;
@@ -18,16 +19,32 @@ export const SupportModal: React.FC<SupportModalProps> = ({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    setIsSubmitting(false);
-    setSubmitted(true);
+    try {
+      // Send support request via contact API
+      const response = await apiService.post('/contact/send', {
+        name: 'Support Request',
+        email: 'support@barqata.com',
+        subject: `[${formData.priority.toUpperCase()}] ${formData.subject}`,
+        message: formData.message
+      }) as { success: boolean; error?: string };
+
+      if (response.success) {
+        setSubmitted(true);
+      } else {
+        setError(response.error || 'Failed to submit request');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to submit request');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleClose = () => {
@@ -109,6 +126,12 @@ export const SupportModal: React.FC<SupportModalProps> = ({
           <form onSubmit={handleSubmit} className="space-y-4">
             <h4 className="font-semibold">Submit a Request</h4>
             
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
+                {error}
+              </div>
+            )}
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Subject

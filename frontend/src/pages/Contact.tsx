@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 
 export const Contact: React.FC = () => {
+  const formRef = useRef<HTMLFormElement>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -13,6 +14,10 @@ export const Contact: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  const scrollToForm = () => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData(prev => ({
@@ -71,7 +76,10 @@ export const Contact: React.FC = () => {
               <h3 className="text-lg font-semibold">Get in Touch</h3>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+              <button 
+                onClick={scrollToForm}
+                className="w-full flex items-center space-x-3 p-3 bg-gray-50 rounded-lg hover:bg-barqata-lime-accent/30 transition-colors cursor-pointer text-left"
+              >
                 <div className="bg-barqata-green text-white p-2 rounded-lg">
                   <span>📧</span>
                 </div>
@@ -79,9 +87,12 @@ export const Contact: React.FC = () => {
                   <p className="font-medium">Email</p>
                   <p className="text-sm text-gray-600">isackfardosa4@gmail.com</p>
                 </div>
-              </div>
+              </button>
 
-              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+              <a 
+                href="tel:+254746253743"
+                className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg hover:bg-barqata-lime-accent/30 transition-colors"
+              >
                 <div className="bg-barqata-green text-white p-2 rounded-lg">
                   <span>📞</span>
                 </div>
@@ -89,9 +100,12 @@ export const Contact: React.FC = () => {
                   <p className="font-medium">Phone</p>
                   <p className="text-sm text-gray-600">+254 746 253743</p>
                 </div>
-              </div>
+              </a>
 
-              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+              <button 
+                onClick={scrollToForm}
+                className="w-full flex items-center space-x-3 p-3 bg-gray-50 rounded-lg hover:bg-barqata-lime-accent/30 transition-colors cursor-pointer text-left"
+              >
                 <div className="bg-barqata-green text-white p-2 rounded-lg">
                   <span>📍</span>
                 </div>
@@ -99,9 +113,12 @@ export const Contact: React.FC = () => {
                   <p className="font-medium">Address</p>
                   <p className="text-sm text-gray-600">Nairobi, Kenya</p>
                 </div>
-              </div>
+              </button>
 
-              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+              <button 
+                onClick={scrollToForm}
+                className="w-full flex items-center space-x-3 p-3 bg-gray-50 rounded-lg hover:bg-barqata-lime-accent/30 transition-colors cursor-pointer text-left"
+              >
                 <div className="bg-barqata-green text-white p-2 rounded-lg">
                   <span>🕒</span>
                 </div>
@@ -109,7 +126,7 @@ export const Contact: React.FC = () => {
                   <p className="font-medium">Business Hours</p>
                   <p className="text-sm text-gray-600">Mon - Fri: 8:00 AM - 5:00 PM</p>
                 </div>
-              </div>
+              </button>
             </CardContent>
           </Card>
 
@@ -121,7 +138,7 @@ export const Contact: React.FC = () => {
               <p className="text-sm text-gray-600 mb-4">
                 For technical issues with your sensors or account, our support team is available to help.
               </p>
-              <Button variant="outline" className="w-full">
+              <Button variant="outline" className="w-full" onClick={scrollToForm}>
                 Open Support Ticket
               </Button>
             </CardContent>
@@ -150,7 +167,7 @@ export const Contact: React.FC = () => {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Input
                     label="Your Name"
