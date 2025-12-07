@@ -147,25 +147,22 @@ In-memory fallback when Redis unavailable.
 
 ```
 Barqata_Mvp/
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── hooks/
-│   │   ├── services/
-│   │   └── contexts/
-│   └── vite.config.ts
 ├── backend/
 │   ├── src/
-│   │   ├── controllers/
-│   │   ├── services/
-│   │   ├── repositories/
-│   │   ├── routes/
-│   │   ├── plugins/
-│   │   └── middleware/
-│   └── prisma/
-├── docs/
-└── vercel.json
+│   │   ├── controllers/    # Request handlers
+│   │   ├── routes/         # API endpoints
+│   │   ├── services/       # Business logic
+│   │   ├── repositories/   # Database access
+│   │   ├── middleware/     # Auth, validation
+│   │   └── utils/          # Helpers, error handler
+│   └── prisma/schema.prisma
+├── frontend/
+│   ├── src/
+│   │   ├── components/     # UI components
+│   │   ├── pages/          # Route pages
+│   │   ├── services/       # API client
+│   │   └── hooks/          # Custom hooks
+└── PROGRESS.md 
 ```
 
 ## New Features (MVP 0.1)
