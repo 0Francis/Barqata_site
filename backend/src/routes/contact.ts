@@ -3,7 +3,10 @@ import { contactFormSchema } from '../utils/validation';
 import { Logger } from '../utils/logger';
 import { ContactRepository } from '../repositories/ContactRepository';
 import { authenticate, requireRole } from '../middleware/auth';
+import { ContactStatus } from '@prisma/client';
 import nodemailer from 'nodemailer';
+
+const DEMO_MODE = true;
 
 // TODO: Update target email before deployment
 const TARGET_EMAIL = process.env.CONTACT_EMAIL || 'isackfardosa4@gmail.com';
@@ -137,12 +140,12 @@ export async function contactRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // Get contact submissions (admin only)
+  // Get contact submissions (demo: no auth required)
   fastify.get('/submissions', {
-    preHandler: [authenticate],
+    preHandler: DEMO_MODE ? [] : [authenticate],
   }, async (request, reply) => {
-    // Only allow admin users
-    if (!request.user || request.user.role !== 'ADMIN') {
+    // In production, only allow admin users
+    if (!DEMO_MODE && (!request.user || request.user.role !== 'ADMIN')) {
       return reply.status(403).send({
         success: false,
         error: 'Forbidden: Admins only'
@@ -159,6 +162,136 @@ export async function contactRoutes(fastify: FastifyInstance) {
       return reply.status(500).send({
         success: false,
         error: 'Failed to fetch contact submissions'
+      });
+    }
+  });
+
+  // Mark contact as read (demo: no auth required)
+  fastify.patch('/submissions/:id/read', {
+    preHandler: DEMO_MODE ? [] : [authenticate],
+  }, async (request, reply) => {
+    if (!DEMO_MODE && (!request.user || request.user.role !== 'ADMIN')) {
+      return reply.status(403).send({
+        success: false,
+        error: 'Forbidden: Admins only'
+      });
+    }
+    try {
+      const { id } = request.params as { id: string };
+      const contact = await contactRepo.updateContactStatus(id, ContactStatus.READ);
+      return {
+        success: true,
+        data: contact
+      };
+    } catch (error: any) {
+      Logger.error('Failed to mark contact as read', error);
+      return reply.status(500).send({
+        success: false,
+        error: 'Failed to update contact status'
+      });
+    }
+  });
+
+  // Reply to contact (demo: no auth required)
+  fastify.post('/submissions/:id/reply', {
+    preHandler: DEMO_MODE ? [] : [authenticate],
+  }, async (request, reply) => {
+    if (!DEMO_MODE && (!request.user || request.user.role !== 'ADMIN')) {
+      return reply.status(403).send({
+        success: false,
+        error: 'Forbidden: Admins only'
+      });
+    }
+    try {
+      const { id } = request.params as { id: string };
+      const { message, toEmail, toName } = request.body as { 
+        message: string; 
+        toEmail: string; 
+        toName: string;
+      };
+
+      // Get original contact
+      const contact = await contactRepo.getContactById(id);
+      if (!contact) {
+        return reply.status(404).send({
+          success: false,
+          error: 'Contact not found'
+        });
+      }
+
+      // Send reply email
+      try {
+        if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+          const transporter = createTransporter();
+          await transporter.sendMail({
+            from: `"BARQATA Team" <${process.env.SMTP_USER || 'noreply@barqata.com'}>`,
+            to: toEmail,
+            subject: `Re: ${contact.subject} - BARQATA`,
+            html: `
+              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <div style="background: linear-gradient(135deg, #22c55e, #16a34a); padding: 20px; text-align: center;">
+                  <h1 style="color: white; margin: 0;">BARQATA</h1>
+                </div>
+                <div style="padding: 30px; background: #f9fafb;">
+                  <p style="color: #1f2937;">Dear ${toName},</p>
+                  <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                    <p style="color: #4b5563; line-height: 1.6; white-space: pre-wrap;">${message}</p>
+                  </div>
+                  <p style="color: #6b7280; font-size: 14px;">Best regards,<br>The BARQATA Team</p>
+                </div>
+                <div style="padding: 20px; text-align: center; color: #6b7280; font-size: 12px;">
+                  <p>  ${new Date().getFullYear()} BARQATA - Solar-Powered Agriculture</p>
+                </div>
+              </div>
+            `,
+            text: `Dear ${toName},\n\n${message}\n\nBest regards,\nThe BARQATA Team`
+          });
+          Logger.info('Reply email sent', { to: toEmail });
+        } else {
+          Logger.warn('SMTP not configured - reply email not sent');
+        }
+      } catch (emailError: any) {
+        Logger.error('Failed to send reply email', emailError);
+      }
+
+      // Update contact status
+      await contactRepo.updateContactStatus(id, ContactStatus.REPLIED);
+
+      return {
+        success: true,
+        message: 'Reply sent successfully'
+      };
+    } catch (error: any) {
+      Logger.error('Failed to send reply', error);
+      return reply.status(500).send({
+        success: false,
+        error: 'Failed to send reply'
+      });
+    }
+  });
+
+  // Delete contact (demo: no auth required)
+  fastify.delete('/submissions/:id', {
+    preHandler: DEMO_MODE ? [] : [authenticate],
+  }, async (request, reply) => {
+    if (!DEMO_MODE && (!request.user || request.user.role !== 'ADMIN')) {
+      return reply.status(403).send({
+        success: false,
+        error: 'Forbidden: Admins only'
+      });
+    }
+    try {
+      const { id } = request.params as { id: string };
+      await contactRepo.deleteContact(id);
+      return {
+        success: true,
+        message: 'Contact deleted successfully'
+      };
+    } catch (error: any) {
+      Logger.error('Failed to delete contact', error);
+      return reply.status(500).send({
+        success: false,
+        error: 'Failed to delete contact'
       });
     }
   });

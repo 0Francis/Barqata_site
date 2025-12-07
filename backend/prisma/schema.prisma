@@ -156,12 +156,13 @@ model Cache {
 }
 
 model Contact {
-  id        String   @id @default(cuid())
+  id        String        @id @default(cuid())
   name      String
   email     String
   subject   String
-  message   String   @db.Text
-  createdAt DateTime @default(now())
+  message   String        @db.Text
+  status    ContactStatus @default(PENDING)
+  createdAt DateTime      @default(now())
 
   @@map("contacts")
 }
@@ -197,6 +198,12 @@ enum PaymentStatus {
   PAID
   OVERDUE
   CANCELLED
+}
+
+enum ContactStatus {
+  PENDING
+  READ
+  REPLIED
 }
 
 enum StorageTier {
