@@ -62,7 +62,7 @@ export class ColdStorageService {
         name: 'Pilot',
         ratePerKgPerDay: 5, 
         description: 'Basic storage for small farmers',
-        features: ['Standard temperature control', 'Basic monitoring', 'Email alerts']
+        features: ['Standard temperature control', 'Basic monitoring', 'SMS alerts']
       },
       { 
         tier: StorageTier.GROWTH, 
