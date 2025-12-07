@@ -10,7 +10,7 @@ interface ReportsModalProps {
   sensors: Sensor[];
 }
 
-type TabType = 'sensors' | 'profile';
+type TabType = 'sensors' | 'profile' | 'export';
 
 export const ReportsModal: React.FC<ReportsModalProps> = ({
   isOpen,
@@ -29,9 +29,10 @@ export const ReportsModal: React.FC<ReportsModalProps> = ({
     if (isOpen) {
       if (activeTab === 'sensors') {
         loadReport();
-      } else {
+      } else if (activeTab === 'profile') {
         loadUserProfile();
       }
+      // No auto-load for 'export' tab
     }
   }, [isOpen, days, activeTab]);
 
@@ -102,6 +103,16 @@ export const ReportsModal: React.FC<ReportsModalProps> = ({
             }`}
           >
             👤 User Profile
+          </button>
+          <button
+            onClick={() => setActiveTab('export')}
+            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
+              activeTab === 'export'
+                ? 'border-barqata-green text-barqata-green'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            📥 Export
           </button>
         </div>
 
@@ -211,6 +222,139 @@ export const ReportsModal: React.FC<ReportsModalProps> = ({
             <p className="text-center text-sm text-gray-500">
               Member since {new Date(userProfile.user.createdAt).toLocaleDateString()}
             </p>
+          </div>
+        ) : activeTab === 'export' ? (
+          /* Export Tab */
+          <div className="space-y-6">
+            <div className="text-center mb-6">
+              <h3 className="text-lg font-semibold text-gray-800">Export Your Data</h3>
+              <p className="text-sm text-gray-500">Download reports in CSV format</p>
+            </div>
+
+            {/* Export Options */}
+            <div className="grid gap-4">
+              {/* Sensor Data Export */}
+              <div className="border border-gray-200 rounded-lg p-4 hover:border-barqata-green transition-colors">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-xl">
+                      📊
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-gray-800">Sensor Data Report</h4>
+                      <p className="text-sm text-gray-500">Temperature, humidity, soil moisture readings</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={days}
+                      onChange={e => setDays(parseInt(e.target.value))}
+                      className="px-2 py-1 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-barqata-green"
+                    >
+                      <option value={7}>7 days</option>
+                      <option value={14}>14 days</option>
+                      <option value={30}>30 days</option>
+                      <option value={60}>60 days</option>
+                      <option value={90}>90 days</option>
+                    </select>
+                    <Button 
+                      variant="primary" 
+                      size="sm" 
+                      onClick={handleExportCSV}
+                      isLoading={isExporting}
+                    >
+                      Download
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* User Profile Export */}
+              <div className="border border-gray-200 rounded-lg p-4 hover:border-barqata-green transition-colors">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center text-xl">
+                      👤
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-gray-800">User Profile Summary</h4>
+                      <p className="text-sm text-gray-500">Account info, sensor stats, usage summary</p>
+                    </div>
+                  </div>
+                  <Button 
+                    variant="primary" 
+                    size="sm"
+                    onClick={async () => {
+                      if (!userProfile) {
+                        await loadUserProfile();
+                      }
+                      if (userProfile) {
+                        const profileData = [
+                          ['User Profile Report'],
+                          ['Generated', new Date().toISOString()],
+                          [''],
+                          ['User Information'],
+                          ['Name', userProfile.user.name],
+                          ['Email', userProfile.user.email],
+                          ['Farm Name', userProfile.user.farmName],
+                          ['Location', userProfile.user.location || 'N/A'],
+                          ['Member Since', new Date(userProfile.user.createdAt).toLocaleDateString()],
+                          [''],
+                          ['Sensor Statistics'],
+                          ['Total Sensors', userProfile.sensors.total],
+                          ['Active Sensors', userProfile.sensors.active],
+                          ['Offline Sensors', userProfile.sensors.offline],
+                          [''],
+                          ['Usage Statistics'],
+                          ['Total Readings', userProfile.usage.totalReadings],
+                          ['Avg Readings/Day', userProfile.usage.avgReadingsPerDay],
+                          [''],
+                          ['Cold Storage'],
+                          ['Total Bookings', userProfile.coldStorage?.totalBookings || 0],
+                          ['Active Bookings', userProfile.coldStorage?.activeBookings || 0],
+                          ['Total Quantity Stored (kg)', userProfile.coldStorage?.totalQuantityStored || 0],
+                          ['Total Charges (KES)', userProfile.coldStorage?.totalCharges || 0],
+                        ];
+                        const csv = profileData.map(row => row.join(',')).join('\n');
+                        const blob = new Blob([csv], { type: 'text/csv' });
+                        reportService.downloadCSV(blob, `user-profile-${new Date().toISOString().split('T')[0]}.csv`);
+                      }
+                    }}
+                  >
+                    Download
+                  </Button>
+                </div>
+              </div>
+
+              {/* Cold Storage Export */}
+              <div className="border border-gray-200 rounded-lg p-4 hover:border-barqata-green transition-colors opacity-60">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-cyan-100 rounded-lg flex items-center justify-center text-xl">
+                      ❄️
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-gray-800">Cold Storage Report</h4>
+                      <p className="text-sm text-gray-500">Booking history, charges, temperature logs</p>
+                    </div>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    disabled
+                  >
+                    Coming Soon
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Info Note */}
+            <div className="bg-gray-50 p-4 rounded-lg text-center">
+              <p className="text-sm text-gray-600">
+                📁 All exports are downloaded as CSV files compatible with Excel, Google Sheets, and other spreadsheet applications.
+              </p>
+            </div>
           </div>
         ) : activeTab === 'sensors' && report ? (
           <>
