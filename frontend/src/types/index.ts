@@ -89,7 +89,6 @@ export interface PaginatedResponse<T> extends ApiResponse<T[]> {
   };
 }
 
-// Cold Storage Types
 export type StorageTier = 'PILOT' | 'GROWTH' | 'ANCHOR';
 export type StorageStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 
@@ -141,7 +140,6 @@ export interface CreateColdStorageRequest {
   notes?: string;
 }
 
-// Report Types
 export interface SensorReportSummary {
   totalReadings: number;
   avgTemperature: number | null;
@@ -170,7 +168,6 @@ export interface SensorReport {
   dailyAverages: DailyAverage[];
 }
 
-// Sensor Alert Types
 export interface SensorAlert {
   sensorId: string;
   sensorName: string;

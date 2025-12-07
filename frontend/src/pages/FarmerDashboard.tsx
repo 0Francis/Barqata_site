@@ -20,14 +20,12 @@ export const FarmerDashboard: React.FC = () => {
   const { user: authUser } = useAuth();
   const { userProfile } = useSampleUser();
   
-  // Use real user from DB if available, fallback to auth user
   const displayName = userProfile?.user?.name || authUser?.name || 'Farmer';
   const farmName = userProfile?.user?.farmName || 'Farm';
   const userId = userProfile?.user?.id || authUser?.id || 'demo';
   
   const { sensors, isLoading, error, refreshSensors } = useSensors();
   
-  // Real-time sensor simulation
   const { 
     liveReadings, 
     sensorStatuses, 
@@ -37,7 +35,6 @@ export const FarmerDashboard: React.FC = () => {
     isSimulating 
   } = useSensorSimulation(sensors, 5000, true);
 
-  // Modal states
   const [showAddSensor, setShowAddSensor] = useState(false);
   const [showReports, setShowReports] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -67,7 +64,6 @@ export const FarmerDashboard: React.FC = () => {
 
   return (
     <div className="p-6 space-y-6">
-      {/* Real-time Alerts */}
       <AlertBanner 
         alerts={alerts} 
         onDismiss={dismissAlert} 

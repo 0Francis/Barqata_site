@@ -71,7 +71,7 @@ export class ReportService {
     throw new Error(response.error || 'Failed to fetch cold storage report');
   }
 
-  // Get sample user profile for demo
+
   async getSampleUserProfile(): Promise<UserProfileReport> {
     const response = await apiService.get<ApiResponse<UserProfileReport>>('/reports/sample-user');
     if (response.success && response.data) {
@@ -80,7 +80,7 @@ export class ReportService {
     throw new Error(response.error || 'Failed to fetch user profile');
   }
 
-  // Helper to download CSV
+
   downloadCSV(blob: Blob, filename: string) {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
