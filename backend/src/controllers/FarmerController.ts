@@ -1,6 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { FarmerService } from '../services/FarmerService';
 import { Logger } from '../utils/logger';
+import { handleError } from '../utils/errorHandler';
 
 export class FarmerController {
   private farmerService: FarmerService;
@@ -20,11 +21,7 @@ export class FarmerController {
       
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get all farmers failed', error);
-      reply.status(500).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Get all farmers', 500);
     }
   }
 
@@ -39,11 +36,7 @@ export class FarmerController {
         data: farmer
       });
     } catch (error: any) {
-      Logger.error('Get farmer by ID failed', error);
-      reply.status(404).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Get farmer by ID', 404);
     }
   }
 
@@ -56,11 +49,7 @@ export class FarmerController {
       
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get farmer sensors failed', error);
-      reply.status(500).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Get farmer sensors', 500);
     }
   }
 
@@ -76,11 +65,7 @@ export class FarmerController {
         data: stats
       });
     } catch (error: any) {
-      Logger.error('Get farmer stats failed', error);
-      reply.status(500).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Get farmer stats', 500);
     }
   }
 }

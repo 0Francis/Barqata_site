@@ -2,18 +2,20 @@ import { FastifyInstance } from 'fastify';
 import { AuthController } from '../controllers/AuthController';
 import { authenticate } from '../middleware/auth';
 import { authRateLimiter } from '../plugins/rateLimit';
+import { validateBody } from '../middleware/validation';
+import { loginSchema, registerSchema } from '../utils/validation';
 
 const authController = new AuthController();
 
 export async function authRoutes(fastify: FastifyInstance) {
-  // Public routes with rate limiting
+  // Public routes with rate limiting and validation
   fastify.post('/login', {
-    preHandler: authRateLimiter,
+    preHandler: [authRateLimiter, validateBody(loginSchema)],
     handler: authController.login.bind(authController)
   });
   
   fastify.post('/register', {
-    preHandler: authRateLimiter,
+    preHandler: [authRateLimiter, validateBody(registerSchema)],
     handler: authController.register.bind(authController)
   });
 

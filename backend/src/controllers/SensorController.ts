@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { SensorService } from '../services/SensorService';
 import { CreateSensorRequest, UpdateSensorRequest, SensorReadingData } from '../types';
 import { Logger } from '../utils/logger';
+import { handleError } from '../utils/errorHandler';
 
 export class SensorController {
   private sensorService: SensorService;
@@ -19,11 +20,7 @@ export class SensorController {
       
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get all sensors failed', error);
-      reply.status(500).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Get all sensors', 500);
     }
   }
 
@@ -36,11 +33,7 @@ export class SensorController {
       
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get sensor by ID failed', error);
-      reply.status(404).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Get sensor by ID', 404);
     }
   }
 
@@ -58,11 +51,7 @@ export class SensorController {
       
       reply.status(201).send(result);
     } catch (error: any) {
-      Logger.error('Create sensor failed', error);
-      reply.status(400).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Create sensor', 400);
     }
   }
 
@@ -77,11 +66,7 @@ export class SensorController {
       
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Update sensor failed', error);
-      reply.status(400).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Update sensor', 400);
     }
   }
 
@@ -96,11 +81,7 @@ export class SensorController {
       
       reply.status(201).send(result);
     } catch (error: any) {
-      Logger.error('Add sensor reading failed', error);
-      reply.status(400).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Add sensor reading', 400);
     }
   }
 
@@ -113,11 +94,7 @@ export class SensorController {
       
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get sensor readings failed', error);
-      reply.status(404).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Get sensor readings', 404);
     }
   }
 }

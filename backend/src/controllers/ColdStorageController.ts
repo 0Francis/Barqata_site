@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { ColdStorageService } from '../services/ColdStorageService';
 import { CreateColdStorageRequest, UpdateColdStorageRequest } from '../types';
 import { Logger } from '../utils/logger';
+import { handleError } from '../utils/errorHandler';
 
 export class ColdStorageController {
   private coldStorageService: ColdStorageService;
@@ -16,8 +17,7 @@ export class ColdStorageController {
       const tiers = this.coldStorageService.getPricingTiers();
       reply.send({ success: true, data: tiers });
     } catch (error: any) {
-      Logger.error('Get pricing tiers failed', error);
-      reply.status(500).send({ success: false, error: error.message });
+      handleError(reply, error, 'Get pricing tiers', 500);
     }
   }
 
@@ -27,8 +27,7 @@ export class ColdStorageController {
       const types = this.coldStorageService.getProductTypes();
       reply.send({ success: true, data: types });
     } catch (error: any) {
-      Logger.error('Get product types failed', error);
-      reply.status(500).send({ success: false, error: error.message });
+      handleError(reply, error, 'Get product types', 500);
     }
   }
 
@@ -55,8 +54,7 @@ export class ColdStorageController {
         }
       });
     } catch (error: any) {
-      Logger.error('Calculate cost failed', error);
-      reply.status(400).send({ success: false, error: error.message });
+      handleError(reply, error, 'Calculate cost', 400);
     }
   }
 
@@ -71,8 +69,7 @@ export class ColdStorageController {
       Logger.info(`Cold storage booking created for farmer: ${user.id}`);
       reply.status(201).send(result);
     } catch (error: any) {
-      Logger.error('Create booking failed', error);
-      reply.status(400).send({ success: false, error: error.message });
+      handleError(reply, error, 'Create booking', 400);
     }
   }
 
@@ -83,8 +80,7 @@ export class ColdStorageController {
       const result = await this.coldStorageService.getStorageById(id);
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get storage failed', error);
-      reply.status(404).send({ success: false, error: error.message });
+      handleError(reply, error, 'Get storage', 404);
     }
   }
 
@@ -95,8 +91,7 @@ export class ColdStorageController {
       const result = await this.coldStorageService.getActiveStorage(user.id);
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get active storage failed', error);
-      reply.status(500).send({ success: false, error: error.message });
+      handleError(reply, error, 'Get active storage', 500);
     }
   }
 
@@ -107,8 +102,7 @@ export class ColdStorageController {
       const result = await this.coldStorageService.getAllStorageByFarmer(user.id);
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get all storage failed', error);
-      reply.status(500).send({ success: false, error: error.message });
+      handleError(reply, error, 'Get all storage', 500);
     }
   }
 
@@ -123,8 +117,7 @@ export class ColdStorageController {
       Logger.info(`Cold storage updated: ${id}`);
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Update storage failed', error);
-      reply.status(400).send({ success: false, error: error.message });
+      handleError(reply, error, 'Update storage', 400);
     }
   }
 
@@ -137,8 +130,7 @@ export class ColdStorageController {
       Logger.info(`Cold storage completed: ${id}`);
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Complete storage failed', error);
-      reply.status(400).send({ success: false, error: error.message });
+      handleError(reply, error, 'Complete storage', 400);
     }
   }
 
@@ -151,8 +143,7 @@ export class ColdStorageController {
       Logger.info(`Cold storage cancelled: ${id}`);
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Cancel storage failed', error);
-      reply.status(400).send({ success: false, error: error.message });
+      handleError(reply, error, 'Cancel storage', 400);
     }
   }
 
@@ -169,8 +160,7 @@ export class ColdStorageController {
       
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Simulate temperature failed', error);
-      reply.status(500).send({ success: false, error: error.message });
+      handleError(reply, error, 'Simulate temperature', 500);
     }
   }
 }

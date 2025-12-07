@@ -1,6 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { ReportService } from '../services/ReportService';
 import { Logger } from '../utils/logger';
+import { handleError } from '../utils/errorHandler';
 
 export class ReportController {
   private reportService: ReportService;
@@ -20,8 +21,7 @@ export class ReportController {
       Logger.info(`Sensor report generated for farmer: ${user.id}`);
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Generate sensor report failed', error);
-      reply.status(500).send({ success: false, error: error.message });
+      handleError(reply, error, 'Generate sensor report', 500);
     }
   }
 
@@ -40,8 +40,7 @@ export class ReportController {
         .header('Content-Disposition', `attachment; filename="sensor-report-${new Date().toISOString().split('T')[0]}.csv"`)
         .send(csv);
     } catch (error: any) {
-      Logger.error('Export CSV failed', error);
-      reply.status(500).send({ success: false, error: error.message });
+      handleError(reply, error, 'Export CSV', 500);
     }
   }
 
@@ -55,8 +54,7 @@ export class ReportController {
       
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get sensor stats failed', error);
-      reply.status(500).send({ success: false, error: error.message });
+      handleError(reply, error, 'Get sensor stats', 500);
     }
   }
 
@@ -70,8 +68,7 @@ export class ReportController {
       Logger.info(`Cold storage report generated for farmer: ${user.id}`);
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get cold storage report failed', error);
-      reply.status(500).send({ success: false, error: error.message });
+      handleError(reply, error, 'Get cold storage report', 500);
     }
   }
 
@@ -83,8 +80,7 @@ export class ReportController {
       Logger.info('Sample user profile retrieved');
       reply.send(result);
     } catch (error: any) {
-      Logger.error('Get sample user profile failed', error);
-      reply.status(500).send({ success: false, error: error.message });
+      handleError(reply, error, 'Get sample user profile', 500);
     }
   }
 }

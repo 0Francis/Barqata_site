@@ -1,6 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { AdminService } from '../services/AdminService';
 import { Logger } from '../utils/logger';
+import { handleError } from '../utils/errorHandler';
 
 export class AdminController {
   private adminService: AdminService;
@@ -18,11 +19,7 @@ export class AdminController {
         data: analytics
       });
     } catch (error: any) {
-      Logger.error('Get analytics failed', error);
-      reply.status(500).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Get analytics', 500);
     }
   }
 
@@ -35,11 +32,7 @@ export class AdminController {
         data: stats
       });
     } catch (error: any) {
-      Logger.error('Get system stats failed', error);
-      reply.status(500).send({
-        success: false,
-        error: error.message
-      });
+      handleError(reply, error, 'Get system stats', 500);
     }
   }
 }
