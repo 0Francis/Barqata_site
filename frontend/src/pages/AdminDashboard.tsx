@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { AnalyticsChart } from '../components/charts/AnalyticsChart';
+import { NotificationsSidebar } from '../components/admin/NotificationsSidebar';
 import { AnalyticsData, Farmer, Sensor } from '../types';
 
 export const AdminDashboard: React.FC = () => {
@@ -14,6 +15,7 @@ export const AdminDashboard: React.FC = () => {
   const [sensorStatus, setSensorStatus] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   useEffect(() => {
     const loadDashboardData = async () => {
@@ -68,11 +70,20 @@ export const AdminDashboard: React.FC = () => {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="fade-in">
-        <h1 className="text-3xl font-bold text-barqata-carbon-dark mb-2">
-          Admin Dashboard
-        </h1>
-        <p className="text-gray-600">Welcome back, {adminName}. Here's your system overview.</p>
+      <div className="fade-in flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-barqata-carbon-dark mb-2">
+            Admin Dashboard
+          </h1>
+          <p className="text-gray-600">Welcome back, {adminName}. Here's your system overview.</p>
+        </div>
+        <button
+          onClick={() => setShowNotifications(true)}
+          className="flex items-center gap-2 px-4 py-2 bg-barqata-green text-white rounded-lg hover:bg-barqata-green/90 transition-colors shadow-md"
+        >
+          <span className="text-xl">📬</span>
+          <span className="font-medium">Messages</span>
+        </button>
       </div>
 
       {/* Analytics Grid */}
@@ -231,6 +242,12 @@ export const AdminDashboard: React.FC = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Notifications Sidebar */}
+      <NotificationsSidebar
+        isOpen={showNotifications}
+        onClose={() => setShowNotifications(false)}
+      />
     </div>
   );
 };
