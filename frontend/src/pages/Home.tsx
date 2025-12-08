@@ -197,14 +197,14 @@ export const Home: React.FC = () => {
             >
               Farmer Dashboard
             </Link>
-            <button 
-              onClick={() => setShowContactForm(true)}
+            <Link 
+              to="/contact"
               className="px-8 py-4 bg-white/20 backdrop-blur text-white border-2 border-white/50 
                 rounded-xl font-semibold hover:bg-white/30 transition-all duration-300 
                 hover:shadow-xl transform hover:-translate-y-1 hover:scale-105"
             >
               Get In Touch
-            </button>
+            </Link>
           </div>
         </div>
       </section>

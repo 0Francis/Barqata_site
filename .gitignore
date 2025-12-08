@@ -48,3 +48,15 @@ Thumbs.db
 # Database
 *.db
 *.sqlite
+
+# Progress tracking
+PROGRESS.md
+
+# Docker (if applicable)
+docker-compose.override.yml
+
+# Testing
+/test-results/
+
+# Editor
+*.sublime-*
