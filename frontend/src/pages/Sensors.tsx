@@ -59,7 +59,7 @@ export const Sensors: React.FC = () => {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 sm:p-6 space-y-4 sm:space-y-6">
       {/* Alerts */}
       <AlertBanner 
         alerts={alerts} 
@@ -69,16 +69,16 @@ export const Sensors: React.FC = () => {
       />
 
       <div className="fade-in">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
           <div>
-            <h1 className="text-3xl font-bold text-barqata-carbon-dark mb-2">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-barqata-carbon-dark mb-1 sm:mb-2">
               Sensor Management
             </h1>
-            <p className="text-gray-600">Monitor and manage all your farm sensors</p>
+            <p className="text-sm sm:text-base text-gray-600">Monitor and manage all your farm sensors</p>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             {isSimulating && (
-              <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 px-3 py-1.5 rounded-full">
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-green-600 bg-green-50 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
@@ -86,8 +86,8 @@ export const Sensors: React.FC = () => {
                 Live
               </div>
             )}
-            <Button onClick={refreshSensors}>
-              Refresh Data
+            <Button onClick={refreshSensors} className="text-sm sm:text-base px-3 sm:px-4 py-2">
+              Refresh
             </Button>
           </div>
         </div>
@@ -142,27 +142,28 @@ export const Sensors: React.FC = () => {
             <>
               <Card className="slide-up">
                 <CardHeader>
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <h3 className="text-xl font-semibold flex items-center space-x-2">
-                        <span className="text-2xl">{getTypeIcon(selectedSensorData.type)}</span>
-                        <span>{selectedSensorData.name}</span>
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+                    <div className="min-w-0">
+                      <h3 className="text-base sm:text-xl font-semibold flex items-center gap-2">
+                        <span className="text-xl sm:text-2xl flex-shrink-0">{getTypeIcon(selectedSensorData.type)}</span>
+                        <span className="truncate">{selectedSensorData.name}</span>
                       </h3>
-                      <p className="text-gray-600 mt-1">
+                      <p className="text-sm text-gray-600 mt-1 truncate">
                         {selectedSensorData.type.replace('_', ' ')} • {selectedSensorData.location || 'No location'}
                       </p>
                     </div>
-                    <div className="flex items-center space-x-4">
+                    <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
                       <select
                         value={timeRange}
                         onChange={(e) => setTimeRange(e.target.value as any)}
-                        className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-barqata-green"
+                        className="border border-gray-300 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-sm focus:outline-none focus:ring-2 focus:ring-barqata-green"
+                        aria-label="Select time range"
                       >
-                        <option value="1d">Last 24 Hours</option>
-                        <option value="7d">Last 7 Days</option>
-                        <option value="30d">Last 30 Days</option>
+                        <option value="1d">24h</option>
+                        <option value="7d">7 Days</option>
+                        <option value="30d">30 Days</option>
                       </select>
-                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(selectedSensorData.status)}`}>
+                      <span className={`px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap ${getStatusColor(selectedSensorData.status)}`}>
                         {selectedSensorData.status}
                       </span>
                     </div>
@@ -171,28 +172,32 @@ export const Sensors: React.FC = () => {
                 <CardContent>
                   {/* Live Reading Display */}
                   {liveReadings.get(selectedSensorData.id) && (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200">
-                      <div className="text-center">
-                        <p className="text-xs text-gray-500">🌡️ Temperature</p>
-                        <p className="text-xl font-bold text-orange-600">
+                    <div 
+                      className="grid grid-cols-2 xs:grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6 p-3 sm:p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200"
+                      role="region"
+                      aria-label="Live sensor readings"
+                    >
+                      <div className="text-center p-2 sm:p-0">
+                        <p className="text-[10px] sm:text-xs text-gray-500">🌡️ Temp</p>
+                        <p className="text-base sm:text-xl font-bold text-orange-600 tabular-nums">
                           {liveReadings.get(selectedSensorData.id)?.temperature?.toFixed(1) || 'N/A'}°C
                         </p>
                       </div>
-                      <div className="text-center">
-                        <p className="text-xs text-gray-500">💨 Humidity</p>
-                        <p className="text-xl font-bold text-blue-600">
+                      <div className="text-center p-2 sm:p-0">
+                        <p className="text-[10px] sm:text-xs text-gray-500">💨 Humidity</p>
+                        <p className="text-base sm:text-xl font-bold text-blue-600 tabular-nums">
                           {liveReadings.get(selectedSensorData.id)?.humidity?.toFixed(1) || 'N/A'}%
                         </p>
                       </div>
-                      <div className="text-center">
-                        <p className="text-xs text-gray-500">💧 Soil Moisture</p>
-                        <p className="text-xl font-bold text-green-600">
+                      <div className="text-center p-2 sm:p-0">
+                        <p className="text-[10px] sm:text-xs text-gray-500">💧 Soil</p>
+                        <p className="text-base sm:text-xl font-bold text-green-600 tabular-nums">
                           {liveReadings.get(selectedSensorData.id)?.soilMoisture?.toFixed(1) || 'N/A'}%
                         </p>
                       </div>
-                      <div className="text-center">
-                        <p className="text-xs text-gray-500">🔋 Battery</p>
-                        <p className={`text-xl font-bold ${(liveReadings.get(selectedSensorData.id)?.batteryLevel || 100) < 20 ? 'text-red-600' : 'text-gray-700'}`}>
+                      <div className="text-center p-2 sm:p-0">
+                        <p className="text-[10px] sm:text-xs text-gray-500">🔋 Battery</p>
+                        <p className={`text-base sm:text-xl font-bold tabular-nums ${(liveReadings.get(selectedSensorData.id)?.batteryLevel || 100) < 20 ? 'text-red-600' : 'text-gray-700'}`}>
                           {liveReadings.get(selectedSensorData.id)?.batteryLevel?.toFixed(0) || 'N/A'}%
                         </p>
                       </div>
@@ -200,7 +205,7 @@ export const Sensors: React.FC = () => {
                   )}
 
                   {/* Live Charts */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                  <div className="grid grid-cols-1 gap-3 sm:gap-4 mb-4 sm:mb-6">
                     <LiveSensorChart
                       liveReading={liveReadings.get(selectedSensorData.id)}
                       historicalReadings={selectedSensorData.readings.slice(0, 10)}
@@ -217,25 +222,25 @@ export const Sensors: React.FC = () => {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <p className="text-sm text-gray-600">Installed</p>
-                      <p className="font-semibold">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-6">
+                    <div className="bg-gray-50 p-2 sm:p-4 rounded-lg">
+                      <p className="text-[10px] sm:text-sm text-gray-600">Installed</p>
+                      <p className="text-xs sm:text-base font-semibold truncate">
                         {new Date(selectedSensorData.installedAt).toLocaleDateString()}
                       </p>
                     </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <p className="text-sm text-gray-600">Last Reading</p>
-                      <p className="font-semibold">
+                    <div className="bg-gray-50 p-2 sm:p-4 rounded-lg">
+                      <p className="text-[10px] sm:text-sm text-gray-600">Last Reading</p>
+                      <p className="text-xs sm:text-base font-semibold truncate">
                         {selectedSensorData.readings.length > 0 
-                          ? new Date(selectedSensorData.readings[0].timestamp).toLocaleString()
+                          ? new Date(selectedSensorData.readings[0].timestamp).toLocaleDateString()
                           : 'No readings'
                         }
                       </p>
                     </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <p className="text-sm text-gray-600">Total Readings</p>
-                      <p className="font-semibold">{selectedSensorData.readings.length}</p>
+                    <div className="bg-gray-50 p-2 sm:p-4 rounded-lg">
+                      <p className="text-[10px] sm:text-sm text-gray-600">Readings</p>
+                      <p className="text-xs sm:text-base font-semibold">{selectedSensorData.readings.length}</p>
                     </div>
                   </div>
 
@@ -261,41 +266,94 @@ export const Sensors: React.FC = () => {
                 </CardContent>
               </Card>
 
-              {/* Latest Readings Table */}
+              {/* Latest Readings Table - Mobile Card View + Desktop Table */}
               {selectedSensorData.readings.length > 0 && (
                 <Card className="slide-up">
                   <CardHeader>
-                    <h3 className="text-lg font-semibold">Recent Readings</h3>
+                    <h3 className="text-sm sm:text-lg font-semibold">Recent Readings</h3>
                   </CardHeader>
-                  <CardContent>
-                    <div className="overflow-x-auto">
+                  <CardContent className="p-0 sm:p-6">
+                    {/* Mobile Card View */}
+                    <div className="sm:hidden divide-y divide-gray-200">
+                      {selectedSensorData.readings.slice(0, 5).map((reading) => (
+                        <div key={reading.id} className="p-3 hover:bg-gray-50">
+                          <div className="flex justify-between items-start mb-2">
+                            <p className="text-xs text-gray-500">
+                              {new Date(reading.timestamp).toLocaleString([], { 
+                                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+                              })}
+                            </p>
+                            <div className="flex items-center gap-1">
+                              <div className="w-10 bg-gray-200 rounded-full h-1.5">
+                                <div 
+                                  className={`h-1.5 rounded-full ${
+                                    reading.batteryLevel && reading.batteryLevel > 50 ? 'bg-green-500' :
+                                    reading.batteryLevel && reading.batteryLevel > 20 ? 'bg-yellow-500' : 'bg-red-500'
+                                  }`}
+                                  style={{ width: `${reading.batteryLevel}%` }}
+                                ></div>
+                              </div>
+                              <span className="text-xs text-gray-600">{reading.batteryLevel?.toFixed(0)}%</span>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2 text-center">
+                            {reading.temperature !== null && (
+                              <div>
+                                <p className="text-[10px] text-gray-500">Temp</p>
+                                <p className="text-sm font-semibold text-orange-600">{reading.temperature.toFixed(1)}°</p>
+                              </div>
+                            )}
+                            {reading.humidity !== null && (
+                              <div>
+                                <p className="text-[10px] text-gray-500">Humidity</p>
+                                <p className="text-sm font-semibold text-blue-600">{reading.humidity.toFixed(1)}%</p>
+                              </div>
+                            )}
+                            {reading.soilMoisture !== null && (
+                              <div>
+                                <p className="text-[10px] text-gray-500">Soil</p>
+                                <p className="text-sm font-semibold text-green-600">{reading.soilMoisture.toFixed(1)}%</p>
+                              </div>
+                            )}
+                            {reading.pH !== null && (
+                              <div>
+                                <p className="text-[10px] text-gray-500">pH</p>
+                                <p className="text-sm font-semibold">{reading.pH.toFixed(1)}</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    {/* Desktop Table View */}
+                    <div className="hidden sm:block overflow-x-auto">
                       <table className="min-w-full divide-y divide-gray-200">
                         <thead>
                           <tr>
-                            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                               Time
                             </th>
                             {selectedSensorData.readings[0].temperature !== null && (
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Temp (°C)
+                              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Temp
                               </th>
                             )}
                             {selectedSensorData.readings[0].humidity !== null && (
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Humidity (%)
+                              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Humidity
                               </th>
                             )}
                             {selectedSensorData.readings[0].soilMoisture !== null && (
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Soil Moisture (%)
+                              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Soil
                               </th>
                             )}
                             {selectedSensorData.readings[0].pH !== null && (
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 pH
                               </th>
                             )}
-                            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                               Battery
                             </th>
                           </tr>
@@ -303,32 +361,34 @@ export const Sensors: React.FC = () => {
                         <tbody className="divide-y divide-gray-200">
                           {selectedSensorData.readings.slice(0, 10).map((reading) => (
                             <tr key={reading.id} className="hover:bg-gray-50">
-                              <td className="px-4 py-3 whitespace-nowrap text-sm">
-                                {new Date(reading.timestamp).toLocaleString()}
+                              <td className="px-3 py-2 whitespace-nowrap text-sm">
+                                {new Date(reading.timestamp).toLocaleString([], {
+                                  month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                                })}
                               </td>
                               {reading.temperature !== null && (
-                                <td className="px-4 py-3 whitespace-nowrap text-sm">
-                                  {reading.temperature.toFixed(1)}
+                                <td className="px-3 py-2 whitespace-nowrap text-sm">
+                                  {reading.temperature.toFixed(1)}°C
                                 </td>
                               )}
                               {reading.humidity !== null && (
-                                <td className="px-4 py-3 whitespace-nowrap text-sm">
-                                  {reading.humidity.toFixed(1)}
+                                <td className="px-3 py-2 whitespace-nowrap text-sm">
+                                  {reading.humidity.toFixed(1)}%
                                 </td>
                               )}
                               {reading.soilMoisture !== null && (
-                                <td className="px-4 py-3 whitespace-nowrap text-sm">
-                                  {reading.soilMoisture.toFixed(1)}
+                                <td className="px-3 py-2 whitespace-nowrap text-sm">
+                                  {reading.soilMoisture.toFixed(1)}%
                                 </td>
                               )}
                               {reading.pH !== null && (
-                                <td className="px-4 py-3 whitespace-nowrap text-sm">
+                                <td className="px-3 py-2 whitespace-nowrap text-sm">
                                   {reading.pH.toFixed(1)}
                                 </td>
                               )}
-                              <td className="px-4 py-3 whitespace-nowrap text-sm">
-                                <div className="flex items-center">
-                                  <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                              <td className="px-3 py-2 whitespace-nowrap text-sm">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-12 bg-gray-200 rounded-full h-2">
                                     <div 
                                       className={`h-2 rounded-full ${
                                         reading.batteryLevel && reading.batteryLevel > 50 ? 'bg-green-500' :
@@ -337,7 +397,7 @@ export const Sensors: React.FC = () => {
                                       style={{ width: `${reading.batteryLevel}%` }}
                                     ></div>
                                   </div>
-                                  <span>{reading.batteryLevel}%</span>
+                                  <span className="text-xs">{reading.batteryLevel?.toFixed(0)}%</span>
                                 </div>
                               </td>
                             </tr>
