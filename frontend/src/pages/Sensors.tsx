@@ -245,7 +245,6 @@ export const Sensors: React.FC = () => {
                       readings={selectedSensorData.readings}
                       dataKey={
                         selectedSensorData.type === 'SOIL_MOISTURE' ? 'soilMoisture' :
-                        selectedSensorData.type === 'TEMPERATURE' ? 'temperature' :
                         selectedSensorData.type === 'HUMIDITY' ? 'humidity' :
                         selectedSensorData.type === 'PH' ? 'pH' : 'batteryLevel'
                       }

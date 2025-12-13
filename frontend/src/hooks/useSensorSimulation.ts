@@ -144,24 +144,20 @@ export function useSensorSimulation(
     let soilMoisture: number | null = null;
     let pH: number | null = null;
 
-    // Generate values based on sensor type
-    if (sensor.type === 'TEMPERATURE' || sensor.type === 'MULTI_PARAMETER') {
-      temperature = shouldSpike ? baseTemp + 18 : shouldDrop ? baseTemp - 15 : baseTemp;
-    }
-    
-    if (sensor.type === 'HUMIDITY' || sensor.type === 'MULTI_PARAMETER') {
+    // Generate values based on sensor type (normalized: SOIL_MOISTURE, HUMIDITY, PH only)
+    if (sensor.type === 'HUMIDITY') {
       humidity = 50 + (Math.random() - 0.5) * 40; // 30-70% normally
       if (shouldSpike) humidity = 95;
       if (shouldDrop) humidity = 20;
     }
     
-    if (sensor.type === 'SOIL_MOISTURE' || sensor.type === 'MULTI_PARAMETER') {
+    if (sensor.type === 'SOIL_MOISTURE') {
       soilMoisture = 50 + (Math.random() - 0.5) * 30; // 35-65% normally
       if (shouldSpike) soilMoisture = 90;
       if (shouldDrop) soilMoisture = 10;
     }
     
-    if (sensor.type === 'PH' || sensor.type === 'MULTI_PARAMETER') {
+    if (sensor.type === 'PH') {
       pH = 6.5 + (Math.random() - 0.5) * 1.5; // 5.75-7.25 normally
     }
 
