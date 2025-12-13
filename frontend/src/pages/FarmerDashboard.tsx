@@ -63,7 +63,7 @@ export const FarmerDashboard: React.FC = () => {
   );
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 sm:p-6 space-y-4 sm:space-y-6">
       <AlertBanner 
         alerts={alerts} 
         onDismiss={dismissAlert} 
@@ -72,15 +72,15 @@ export const FarmerDashboard: React.FC = () => {
       />
 
       <div className="fade-in">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold text-barqata-carbon-dark mb-2">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-barqata-carbon-dark mb-1 sm:mb-2">
               Welcome back, {displayName}!
             </h1>
-            <p className="text-gray-600">Here's what's happening on your farm today.</p>
+            <p className="text-sm sm:text-base text-gray-600">Here's what's happening on your farm today.</p>
           </div>
           {isSimulating && (
-            <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 px-3 py-1.5 rounded-full">
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-green-600 bg-green-50 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full self-start sm:self-auto">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
@@ -92,44 +92,44 @@ export const FarmerDashboard: React.FC = () => {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-6">
         <Card className="slide-up">
-          <CardContent className="p-6">
+          <CardContent className="p-3 sm:p-6">
             <div className="flex items-center">
-              <div className="bg-barqata-lime-accent p-3 rounded-lg mr-4">
-                <span className="text-2xl">📡</span>
+              <div className="bg-barqata-lime-accent p-2 sm:p-3 rounded-lg mr-2 sm:mr-4">
+                <span className="text-lg sm:text-2xl">📡</span>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Total Sensors</p>
-                <p className="text-2xl font-bold text-barqata-carbon-dark">{sensors.length}</p>
+                <p className="text-xs sm:text-sm text-gray-600">Total Sensors</p>
+                <p className="text-lg sm:text-2xl font-bold text-barqata-carbon-dark">{sensors.length}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card className="slide-up">
-          <CardContent className="p-6">
+          <CardContent className="p-3 sm:p-6">
             <div className="flex items-center">
-              <div className="bg-barqata-lime-accent p-3 rounded-lg mr-4">
-                <span className="text-2xl">✅</span>
+              <div className="bg-barqata-lime-accent p-2 sm:p-3 rounded-lg mr-2 sm:mr-4">
+                <span className="text-lg sm:text-2xl">✅</span>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Active Sensors</p>
-                <p className="text-2xl font-bold text-barqata-carbon-dark">{activeSensors.length}</p>
+                <p className="text-xs sm:text-sm text-gray-600">Active Sensors</p>
+                <p className="text-lg sm:text-2xl font-bold text-barqata-carbon-dark">{activeSensors.length}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="slide-up">
-          <CardContent className="p-6">
+        <Card className="slide-up col-span-2 sm:col-span-1">
+          <CardContent className="p-3 sm:p-6">
             <div className="flex items-center">
-              <div className="bg-barqata-lime-accent p-3 rounded-lg mr-4">
-                <span className="text-2xl">🌱</span>
+              <div className="bg-barqata-lime-accent p-2 sm:p-3 rounded-lg mr-2 sm:mr-4">
+                <span className="text-lg sm:text-2xl">🌱</span>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Farm Size</p>
-                <p className="text-2xl font-bold text-barqata-carbon-dark">{farmName}</p>
+                <p className="text-xs sm:text-sm text-gray-600">Farm</p>
+                <p className="text-lg sm:text-2xl font-bold text-barqata-carbon-dark truncate max-w-[120px] sm:max-w-none">{farmName}</p>
               </div>
             </div>
           </CardContent>
@@ -137,7 +137,7 @@ export const FarmerDashboard: React.FC = () => {
       </div>
 
       {/* Recent Sensor Data with Live Status */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6">
         {sensors.slice(0, 2).map(sensor => {
           const liveStatus = sensorStatuses.get(sensor.id) || 'ACTIVE';
           const liveReading = liveReadings.get(sensor.id);
@@ -161,7 +161,7 @@ export const FarmerDashboard: React.FC = () => {
               <CardContent>
                 {/* Live Reading Display */}
                 {liveReading && (
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4 p-3 bg-gray-50 rounded-lg">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 sm:mb-4 p-2 sm:p-3 bg-gray-50 rounded-lg">
                     {liveReading.temperature !== null && (
                       <div className="text-center">
                         <p className="text-xs text-gray-500">Temp</p>
@@ -192,7 +192,7 @@ export const FarmerDashboard: React.FC = () => {
                 )}
                 
                 {/* Live Updating Charts */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-2 sm:gap-3">
                   <LiveSensorChart
                     liveReading={liveReading}
                     historicalReadings={sensor.readings.slice(0, 10)}
@@ -217,44 +217,44 @@ export const FarmerDashboard: React.FC = () => {
       {/* Quick Actions */}
       <Card className="slide-up">
         <CardHeader>
-          <h3 className="text-lg font-semibold">Quick Actions</h3>
+          <h3 className="text-base sm:text-lg font-semibold">Quick Actions</h3>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-4">
             <button 
               onClick={() => setShowAddSensor(true)}
-              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center"
+              className="p-2 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 active:bg-gray-100 transition-colors text-center min-h-[70px] sm:min-h-0"
             >
-              <span className="text-2xl mb-2 block">➕</span>
-              Add Sensor
+              <span className="text-xl sm:text-2xl mb-1 sm:mb-2 block">➕</span>
+              <span className="text-xs sm:text-sm">Add Sensor</span>
             </button>
             <button 
               onClick={() => setShowReports(true)}
-              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center"
+              className="p-2 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 active:bg-gray-100 transition-colors text-center min-h-[70px] sm:min-h-0"
             >
-              <span className="text-2xl mb-2 block">📊</span>
-              View Reports
+              <span className="text-xl sm:text-2xl mb-1 sm:mb-2 block">📊</span>
+              <span className="text-xs sm:text-sm">Reports</span>
             </button>
             <button 
               onClick={() => setShowColdStorage(true)}
-              className="p-4 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors text-center bg-blue-50/50"
+              className="p-2 sm:p-4 border border-blue-200 rounded-lg hover:bg-blue-50 active:bg-blue-100 transition-colors text-center bg-blue-50/50 min-h-[70px] sm:min-h-0"
             >
-              <span className="text-2xl mb-2 block">❄️</span>
-              Cold Storage
+              <span className="text-xl sm:text-2xl mb-1 sm:mb-2 block">❄️</span>
+              <span className="text-xs sm:text-sm">Cold Storage</span>
             </button>
             <button 
               onClick={() => setShowSettings(true)}
-              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center"
+              className="p-2 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 active:bg-gray-100 transition-colors text-center min-h-[70px] sm:min-h-0"
             >
-              <span className="text-2xl mb-2 block">⚙️</span>
-              Settings
+              <span className="text-xl sm:text-2xl mb-1 sm:mb-2 block">⚙️</span>
+              <span className="text-xs sm:text-sm">Settings</span>
             </button>
             <button 
               onClick={() => setShowSupport(true)}
-              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center"
+              className="p-2 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 active:bg-gray-100 transition-colors text-center min-h-[70px] sm:min-h-0 col-span-3 sm:col-span-1"
             >
-              <span className="text-2xl mb-2 block">📞</span>
-              Support
+              <span className="text-xl sm:text-2xl mb-1 sm:mb-2 block">📞</span>
+              <span className="text-xs sm:text-sm">Support</span>
             </button>
           </div>
         </CardContent>

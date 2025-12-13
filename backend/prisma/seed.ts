@@ -155,13 +155,11 @@ async function main() {
       }
     });
 
-    // Create sensors for each farmer
+    // Create sensors for each farmer (normalized to 3 types only)
     const sensorTypes = [
       SensorType.SOIL_MOISTURE,
-      SensorType.TEMPERATURE,
       SensorType.HUMIDITY,
-      SensorType.PH,
-      SensorType.MULTI_PARAMETER
+      SensorType.PH
     ];
 
     for (let i = 0; i < 3; i++) {
@@ -177,10 +175,10 @@ async function main() {
           hubId: hub.id,
           readings: {
             create: Array.from({ length: 50 }, (_, j) => ({
-              temperature: sensorType !== SensorType.PH ? Math.random() * 35 + 10 : null,
-              humidity: sensorType !== SensorType.PH ? Math.random() * 80 + 20 : null,
-              soilMoisture: sensorType === SensorType.SOIL_MOISTURE || sensorType === SensorType.MULTI_PARAMETER ? Math.random() * 100 : null,
-              pH: sensorType === SensorType.PH || sensorType === SensorType.MULTI_PARAMETER ? Math.random() * 7 + 4.5 : null,
+              temperature: null,
+              humidity: sensorType === SensorType.HUMIDITY ? Math.random() * 80 + 20 : null,
+              soilMoisture: sensorType === SensorType.SOIL_MOISTURE ? Math.random() * 100 : null,
+              pH: sensorType === SensorType.PH ? Math.random() * 7 + 4.5 : null,
               batteryLevel: Math.random() * 50 + 50,
               timestamp: new Date(Date.now() - j * 3600000) // Last 50 hours
             }))

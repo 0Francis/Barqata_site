@@ -9,10 +9,8 @@ export enum UserRole {
 
 export enum SensorType {
   SOIL_MOISTURE = 'SOIL_MOISTURE',
-  TEMPERATURE = 'TEMPERATURE',
   HUMIDITY = 'HUMIDITY',
-  PH = 'PH',
-  MULTI_PARAMETER = 'MULTI_PARAMETER'
+  PH = 'PH'
 }
 
 export enum SensorStatus {

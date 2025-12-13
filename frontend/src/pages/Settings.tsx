@@ -67,32 +67,33 @@ export const Settings: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="p-3 sm:p-6 max-w-4xl mx-auto">
       <div className="fade-in">
-        <h1 className="text-3xl font-bold text-barqata-carbon-dark mb-2">
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-barqata-carbon-dark mb-1 sm:mb-2">
           Settings
         </h1>
-        <p className="text-gray-600">Manage your account settings and preferences</p>
+        <p className="text-sm sm:text-base text-gray-600">Manage your account settings and preferences</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-6">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6 mt-4 sm:mt-6">
         {/* Sidebar Navigation */}
         <div className="lg:col-span-1">
           <Card>
             <CardContent className="p-0">
-              <nav>
+              {/* Mobile: Horizontal tabs */}
+              <nav className="flex lg:flex-col overflow-x-auto lg:overflow-visible">
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
-                    className={`w-full text-left px-4 py-3 flex items-center space-x-3 transition-colors ${
+                    className={`flex-1 lg:flex-none lg:w-full text-center lg:text-left px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row items-center lg:space-x-3 transition-colors min-w-[80px] lg:min-w-0 ${
                       activeTab === tab.id
                         ? 'bg-barqata-green text-white'
                         : 'text-barqata-carbon-dark hover:bg-gray-50'
                     }`}
                   >
-                    <span className="text-lg">{tab.icon}</span>
-                    <span className="font-medium">{tab.label}</span>
+                    <span className="text-base sm:text-lg">{tab.icon}</span>
+                    <span className="text-xs sm:text-sm lg:text-base font-medium mt-1 lg:mt-0">{tab.label}</span>
                   </button>
                 ))}
               </nav>

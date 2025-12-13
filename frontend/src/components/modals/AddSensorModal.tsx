@@ -11,10 +11,8 @@ interface AddSensorModalProps {
 
 const SENSOR_TYPES = [
   { value: 'SOIL_MOISTURE', label: 'Soil Moisture', icon: '💧' },
-  { value: 'TEMPERATURE', label: 'Temperature', icon: '🌡️' },
   { value: 'HUMIDITY', label: 'Humidity', icon: '💨' },
-  { value: 'PH', label: 'pH Level', icon: '🧪' },
-  { value: 'MULTI_PARAMETER', label: 'Multi-Parameter', icon: '📊' }
+  { value: 'PH', label: 'pH Level', icon: '🧪' }
 ];
 
 export const AddSensorModal: React.FC<AddSensorModalProps> = ({

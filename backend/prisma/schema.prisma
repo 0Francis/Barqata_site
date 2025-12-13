@@ -16,15 +16,18 @@ model User {
   email     String   @unique
   password  String
   role      UserRole @default(FARMER)
+  isActive  Boolean  @default(true)
+  deletedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   
-  profile       Profile?
-  sensors       Sensor[]
-  auditLogs     AuditLog[]
-  refreshTokens RefreshToken[]
-  hubs          Hub[]
-  coldStorage   ColdStorage[]
+  profile        Profile?
+  sensors        Sensor[]
+  auditLogs      AuditLog[]
+  refreshTokens  RefreshToken[]
+  hubs           Hub[]
+  coldStorage    ColdStorage[]
+  farmerSettings FarmerSettings?
   
   @@map("users")
 }
@@ -174,10 +177,8 @@ enum UserRole {
 
 enum SensorType {
   SOIL_MOISTURE
-  TEMPERATURE
   HUMIDITY
   PH
-  MULTI_PARAMETER
 }
 
 enum SensorStatus {
@@ -218,18 +219,25 @@ enum StorageStatus {
   CANCELLED
 }
 
+enum ColdStorageUnitStatus {
+  OPERATIONAL
+  MAINTENANCE
+  OFFLINE
+  ALERT
+}
+
 // Cold Storage Service - Optional service for farmers
 model ColdStorage {
   id            String        @id @default(cuid())
   farmerId      String
-  productType   String        // e.g., "vegetables", "dairy", "meat", "fruits"
-  quantity      Float         // in kilograms
+  productType   String
+  quantity      Float
   tier          StorageTier
   startDate     DateTime      @default(now())
   endDate       DateTime?
   status        StorageStatus @default(ACTIVE)
-  temperature   Float?        // target temperature in Celsius
-  currentTemp   Float?        // current monitored temperature
+  temperature   Float?
+  currentTemp   Float?
   totalCharge   Float         @default(0)
   notes         String?
   createdAt     DateTime      @default(now())
@@ -238,4 +246,79 @@ model ColdStorage {
   farmer        User          @relation(fields: [farmerId], references: [id], onDelete: Cascade)
   
   @@map("cold_storage")
+}
+
+// Farmer Settings - Persisted preferences and alert thresholds
+model FarmerSettings {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  emailNotifications    Boolean  @default(true)
+  smsNotifications      Boolean  @default(false)
+  pushNotifications     Boolean  @default(true)
+  highTempThreshold     Float    @default(35)
+  lowTempThreshold      Float    @default(5)
+  highHumidityThreshold Float    @default(90)
+  lowHumidityThreshold  Float    @default(30)
+  lowMoistureThreshold  Float    @default(20)
+  highMoistureThreshold Float    @default(80)
+  lowBatteryThreshold   Float    @default(15)
+  temperatureUnit       String   @default("celsius")
+  refreshInterval       Int      @default(5000)
+  showTemperatureWidget Boolean  @default(true)
+  showHumidityWidget    Boolean  @default(true)
+  showMoistureWidget    Boolean  @default(true)
+  showBatteryWidget     Boolean  @default(true)
+  showAlertsWidget      Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("farmer_settings")
+}
+
+// Solar Energy Monitoring (Admin feature)
+model SolarEnergyLog {
+  id                 String   @id @default(cuid())
+  timestamp          DateTime @default(now())
+  totalGenerated     Float
+  irrigationUsage    Float    @default(0)
+  coldStorageUsage   Float    @default(0)
+  farmerDistribution Float    @default(0)
+  utilizationPercent Float    @default(0)
+  createdAt          DateTime @default(now())
+  
+  @@index([timestamp])
+  @@map("solar_energy_logs")
+}
+
+// Cold Storage Temperature Monitoring
+model ColdStorageUnit {
+  id                String                @id @default(cuid())
+  name              String
+  location          String?
+  capacity          Float
+  targetTemperature Float                 @default(-18)
+  status            ColdStorageUnitStatus @default(OPERATIONAL)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  
+  temperatureLogs   ColdStorageTemperatureLog[]
+  
+  @@map("cold_storage_units")
+}
+
+model ColdStorageTemperatureLog {
+  id          String          @id @default(cuid())
+  unitId      String
+  temperature Float
+  humidity    Float?
+  timestamp   DateTime        @default(now())
+  isAlert     Boolean         @default(false)
+  alertType   String?
+  
+  unit        ColdStorageUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  
+  @@index([unitId, timestamp])
+  @@map("cold_storage_temperature_logs")
 }

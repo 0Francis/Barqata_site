@@ -29,7 +29,7 @@ export interface RegisterRequest {
 export interface Sensor {
   id: string;
   name: string;
-  type: 'SOIL_MOISTURE' | 'TEMPERATURE' | 'HUMIDITY' | 'PH' | 'MULTI_PARAMETER';
+  type: 'SOIL_MOISTURE' | 'HUMIDITY' | 'PH';
   status: 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE' | 'OFFLINE';
   location: string | null;
   farmerId: string;
