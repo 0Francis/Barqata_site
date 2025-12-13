@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader } from '../ui/Card';
 import { apiService } from '../../services/api';
+import { useData } from '../../providers/DataProvider';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 
 interface SolarOverview {
@@ -37,7 +38,56 @@ interface SolarHistoryItem {
 
 const COLORS = ['#22c55e', '#3b82f6', '#f59e0b', '#94a3b8'];
 
+// Generate deterministic demo data
+function generateDemoSolarData(days: number): { overview: SolarOverview; history: SolarHistoryItem[] } {
+  const todayGenerated = 185.5;
+  const irrigationUsage = 45.2;
+  const coldStorageUsage = 68.8;
+  const farmerDistribution = 42.5;
+  
+  const overview: SolarOverview = {
+    today: {
+      totalGenerated: todayGenerated,
+      irrigationUsage,
+      coldStorageUsage,
+      farmerDistribution,
+      utilizationPercent: ((irrigationUsage + coldStorageUsage + farmerDistribution) / todayGenerated) * 100
+    },
+    weekly: {
+      totalGenerated: todayGenerated * 7 * 0.92,
+      irrigationUsage: irrigationUsage * 7 * 0.95,
+      coldStorageUsage: coldStorageUsage * 7 * 0.98,
+      farmerDistribution: farmerDistribution * 7 * 0.9,
+      avgUtilization: 84.5
+    },
+    kpis: {
+      peakGeneration: 215.8,
+      avgDailyGeneration: 178.3,
+      totalMonthlyGeneration: 5350.5,
+      currentEfficiency: 87.2
+    }
+  };
+
+  const history: SolarHistoryItem[] = Array.from({ length: days }, (_, i) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (days - 1 - i));
+    const variation = 0.85 + Math.sin(i * 0.5) * 0.15;
+    const generated = todayGenerated * variation;
+    return {
+      timestamp: date.toISOString(),
+      totalGenerated: Number(generated.toFixed(2)),
+      irrigationUsage: Number((irrigationUsage * variation).toFixed(2)),
+      coldStorageUsage: Number((coldStorageUsage * variation * 1.02).toFixed(2)),
+      farmerDistribution: Number((farmerDistribution * variation * 0.95).toFixed(2)),
+      utilizationPercent: Number((82 + Math.sin(i) * 8).toFixed(1))
+    };
+  });
+
+  return { overview, history };
+}
+
 export const SolarEnergyPanel: React.FC = () => {
+  const { isDemo } = useData();
   const [overview, setOverview] = useState<SolarOverview | null>(null);
   const [history, setHistory] = useState<SolarHistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -46,19 +96,28 @@ export const SolarEnergyPanel: React.FC = () => {
 
   useEffect(() => {
     loadData();
-  }, [timeRange]);
+  }, [timeRange, isDemo]);
 
   const loadData = async () => {
     setIsLoading(true);
     setError(null);
+    
     try {
-      const [overviewRes, historyRes] = await Promise.all([
-        apiService.get<{ success: boolean; data: SolarOverview }>('/solar/overview'),
-        apiService.get<{ success: boolean; data: SolarHistoryItem[] }>(`/solar/history?days=${timeRange}`)
-      ]);
+      if (isDemo) {
+        // Use demo data
+        const demoData = generateDemoSolarData(parseInt(timeRange));
+        setOverview(demoData.overview);
+        setHistory(demoData.history);
+      } else {
+        // Use real API
+        const [overviewRes, historyRes] = await Promise.all([
+          apiService.get<{ success: boolean; data: SolarOverview }>('/solar/overview'),
+          apiService.get<{ success: boolean; data: SolarHistoryItem[] }>(`/solar/history?days=${timeRange}`)
+        ]);
 
-      if (overviewRes.success) setOverview(overviewRes.data);
-      if (historyRes.success) setHistory(historyRes.data);
+        if (overviewRes.success) setOverview(overviewRes.data);
+        if (historyRes.success) setHistory(historyRes.data);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load solar data');
     } finally {
