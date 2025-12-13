@@ -43,6 +43,20 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
   unit = '',
   valueFormatter
 }) => {
+  const [responsiveHeight, setResponsiveHeight] = React.useState(height);
+  const [isMobile, setIsMobile] = React.useState(false);
+
+  React.useEffect(() => {
+    const updateDimensions = () => {
+      const mobile = window.innerWidth < 640;
+      setIsMobile(mobile);
+      setResponsiveHeight(mobile ? Math.min(height, 220) : height);
+    };
+    updateDimensions();
+    window.addEventListener('resize', updateDimensions);
+    return () => window.removeEventListener('resize', updateDimensions);
+  }, [height]);
+
   // Use status-based colors if data has status names
   const chartColors = colors || data.map((item, index) => 
     STATUS_COLORS[item[nameKey]] || DEFAULT_COLORS[index % DEFAULT_COLORS.length]
@@ -52,11 +66,15 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
 
   if (data.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-4 sm:p-6">
+      <div 
+        className="bg-white rounded-lg shadow-md p-4 sm:p-6"
+        role="region"
+        aria-label={title ? `${title} - no data` : 'Analytics chart - no data'}
+      >
         {title && <h3 className="text-sm sm:text-lg font-semibold mb-1">{title}</h3>}
         {subtitle && <p className="text-xs text-gray-500 mb-4">{subtitle}</p>}
-        <div className="flex items-center justify-center h-48 text-gray-400 text-sm">
-          No data available
+        <div className="flex items-center justify-center h-36 sm:h-48 text-gray-400 text-sm">
+          <span role="status">No data available</span>
         </div>
       </div>
     );
@@ -171,17 +189,20 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
       case 'pie':
       default:
         const total = data.reduce((sum, item) => sum + (item[dataKey] || 0), 0);
+        // Responsive pie chart dimensions
+        const innerRadius = isMobile ? 35 : 50;
+        const outerRadius = isMobile ? 55 : 80;
         return (
           <PieChart>
             <Pie
               data={data}
               cx="50%"
               cy="50%"
-              innerRadius={50}
-              outerRadius={80}
+              innerRadius={innerRadius}
+              outerRadius={outerRadius}
               paddingAngle={2}
               dataKey={dataKey}
-              label={({ name, percent }) => 
+              label={isMobile ? false : ({ name, percent }) => 
                 percent > 0.05 ? `${name} (${(percent * 100).toFixed(0)}%)` : ''
               }
               labelLine={false}
@@ -197,12 +218,16 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
             </Pie>
             <Tooltip 
               formatter={(value: number) => [formatValue(value), '']}
+              contentStyle={{ fontSize: 12, borderRadius: 6 }}
             />
             {showLegend && (
               <Legend 
-                wrapperStyle={{ fontSize: 12 }}
+                wrapperStyle={{ fontSize: isMobile ? 10 : 12, paddingTop: 8 }}
+                iconSize={isMobile ? 8 : 10}
+                layout={isMobile ? 'horizontal' : 'horizontal'}
+                align="center"
                 formatter={(value, entry: any) => (
-                  <span className="text-gray-700">
+                  <span className="text-gray-700 text-xs sm:text-sm">
                     {value} ({entry.payload[dataKey]})
                   </span>
                 )}
@@ -213,15 +238,32 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
     }
   };
 
+  const getSummary = () => {
+    if (type === 'pie') {
+      return data.map(item => `${item[nameKey]}: ${formatValue(item[dataKey])}`).join(', ');
+    }
+    return `${data.length} data points`;
+  };
+
   return (
-    <div className="bg-white rounded-lg shadow-md p-4 sm:p-6">
-      <div className="mb-4">
+    <div 
+      className="bg-white rounded-lg shadow-md p-4 sm:p-6"
+      role="region"
+      aria-label={title || 'Analytics chart'}
+    >
+      <div className="mb-3 sm:mb-4">
         {title && <h3 className="text-sm sm:text-lg font-semibold text-gray-800">{title}</h3>}
         {subtitle && <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>}
       </div>
-      <ResponsiveContainer width="100%" height={height}>
-        {renderChart()}
-      </ResponsiveContainer>
+      <div className="-mx-2 sm:mx-0">
+        <ResponsiveContainer width="100%" height={responsiveHeight}>
+          {renderChart()}
+        </ResponsiveContainer>
+      </div>
+      {/* Screen reader summary */}
+      <p className="sr-only">
+        {type === 'pie' ? 'Pie' : type === 'bar' ? 'Bar' : 'Line'} chart showing {getSummary()}
+      </p>
     </div>
   );
 };

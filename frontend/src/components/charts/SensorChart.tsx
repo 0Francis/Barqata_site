@@ -15,6 +15,17 @@ export const SensorChart: React.FC<SensorChartProps> = ({
   color = '#4CAF50',
   title 
 }) => {
+  const [chartHeight, setChartHeight] = React.useState(300);
+
+  React.useEffect(() => {
+    const updateHeight = () => {
+      setChartHeight(window.innerWidth < 640 ? 200 : 300);
+    };
+    updateHeight();
+    window.addEventListener('resize', updateHeight);
+    return () => window.removeEventListener('resize', updateHeight);
+  }, []);
+
   const formatData = (readings: SensorReading[]) => {
     return readings.map(reading => ({
       timestamp: new Date(reading.timestamp).toLocaleTimeString([], { 
@@ -52,55 +63,80 @@ export const SensorChart: React.FC<SensorChartProps> = ({
 
   if (readings.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        {title && <h3 className="text-lg font-semibold mb-4">{title}</h3>}
-        <div className="flex items-center justify-center h-64 text-gray-500">
-          No data available
+      <div 
+        className="bg-white rounded-lg shadow-md p-4 sm:p-6"
+        role="region"
+        aria-label={title ? `${title} chart - no data` : 'Sensor chart - no data'}
+      >
+        {title && <h3 className="text-sm sm:text-lg font-semibold mb-4">{title}</h3>}
+        <div className="flex items-center justify-center h-48 sm:h-64 text-gray-500 text-sm">
+          <span role="status">No data available</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      {title && <h3 className="text-lg font-semibold mb-4">{title}</h3>}
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis 
-            dataKey="timestamp" 
-            tick={{ fontSize: 12 }}
-            interval="preserveStartEnd"
-          />
-          <YAxis 
-            tick={{ fontSize: 12 }}
-            label={{ 
-              value: getUnit(), 
-              angle: -90, 
-              position: 'insideLeft',
-              style: { textAnchor: 'middle' }
-            }}
-          />
-          <Tooltip 
-            formatter={(value: number) => [`${value} ${getUnit()}`, getLabel()]}
-            labelFormatter={(label, payload) => {
-              if (payload && payload[0]) {
-                return payload[0].payload.fullDate;
-              }
-              return label;
-            }}
-          />
-          <Legend />
-          <Line 
-            type="monotone" 
-            dataKey="value" 
-            stroke={color}
-            strokeWidth={2}
-            dot={false}
-            name={getLabel()}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+    <div 
+      className="bg-white rounded-lg shadow-md p-4 sm:p-6"
+      role="region"
+      aria-label={title ? `${title} chart` : 'Sensor data chart'}
+    >
+      {title && (
+        <h3 className="text-sm sm:text-lg font-semibold mb-3 sm:mb-4">{title}</h3>
+      )}
+      <div className="-mx-2 sm:mx-0">
+        <ResponsiveContainer width="100%" height={chartHeight}>
+          <LineChart 
+            data={data}
+            margin={{ top: 5, right: 5, left: -15, bottom: 5 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <XAxis 
+              dataKey="timestamp" 
+              tick={{ fontSize: 10 }}
+              interval="preserveStartEnd"
+              stroke="#9ca3af"
+              tickLine={false}
+            />
+            <YAxis 
+              tick={{ fontSize: 10 }}
+              stroke="#9ca3af"
+              tickLine={false}
+              axisLine={false}
+              width={35}
+            />
+            <Tooltip 
+              formatter={(value: number) => [`${value} ${getUnit()}`, getLabel()]}
+              labelFormatter={(label, payload) => {
+                if (payload && payload[0]) {
+                  return payload[0].payload.fullDate;
+                }
+                return label;
+              }}
+              contentStyle={{ fontSize: 12, borderRadius: 8 }}
+            />
+            <Legend 
+              wrapperStyle={{ fontSize: 11, paddingTop: 8 }}
+              iconSize={10}
+            />
+            <Line 
+              type="monotone" 
+              dataKey="value" 
+              stroke={color}
+              strokeWidth={2}
+              dot={false}
+              name={getLabel()}
+              activeDot={{ r: 4, strokeWidth: 0 }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      {/* Screen reader summary */}
+      <p className="sr-only">
+        {getLabel()} chart showing {readings.length} data points. 
+        Latest value: {data[data.length - 1]?.value} {getUnit()}
+      </p>
     </div>
   );
 };

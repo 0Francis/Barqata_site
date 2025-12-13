@@ -38,6 +38,20 @@ interface SolarHistoryItem {
 
 const COLORS = ['#22c55e', '#3b82f6', '#f59e0b', '#94a3b8'];
 
+// Custom hook for responsive dimensions
+const useResponsive = () => {
+  const [isMobile, setIsMobile] = useState(false);
+  
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 640);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+  
+  return { isMobile };
+};
+
 // Generate deterministic demo data
 function generateDemoSolarData(days: number): { overview: SolarOverview; history: SolarHistoryItem[] } {
   const todayGenerated = 185.5;
@@ -88,6 +102,7 @@ function generateDemoSolarData(days: number): { overview: SolarOverview; history
 
 export const SolarEnergyPanel: React.FC = () => {
   const { isDemo } = useData();
+  const { isMobile } = useResponsive();
   const [overview, setOverview] = useState<SolarOverview | null>(null);
   const [history, setHistory] = useState<SolarHistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -127,15 +142,23 @@ export const SolarEnergyPanel: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-barqata-green"></div>
+      <div 
+        className="flex items-center justify-center py-8 sm:py-12"
+        role="status"
+        aria-label="Loading solar energy data"
+      >
+        <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-barqata-green" aria-hidden="true"></div>
+        <span className="sr-only">Loading solar energy data...</span>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg">
+      <div 
+        className="bg-red-50 border border-red-200 text-red-600 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg text-sm"
+        role="alert"
+      >
         {error}
       </div>
     );
@@ -289,25 +312,36 @@ export const SolarEnergyPanel: React.FC = () => {
             <h3 className="text-sm sm:text-base font-semibold">Today's Distribution</h3>
           </CardHeader>
           <CardContent>
-            <div className="h-[200px] sm:h-[250px]">
+            <div 
+              className="h-[180px] sm:h-[250px]"
+              role="img"
+              aria-label={`Energy distribution: ${distributionData.map(d => `${d.name} ${d.value.toFixed(1)} kWh`).join(', ')}`}
+            >
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={distributionData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={40}
-                    outerRadius={70}
+                    innerRadius={isMobile ? 30 : 40}
+                    outerRadius={isMobile ? 50 : 70}
                     paddingAngle={2}
                     dataKey="value"
-                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                    label={isMobile ? false : ({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                     labelLine={false}
                   >
                     {distributionData.map((_, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(value: number) => [`${value.toFixed(2)} kWh`]} />
+                  <Tooltip 
+                    formatter={(value: number) => [`${value.toFixed(2)} kWh`]} 
+                    contentStyle={{ fontSize: 12, borderRadius: 6 }}
+                  />
+                  <Legend 
+                    wrapperStyle={{ fontSize: isMobile ? 10 : 12, paddingTop: 8 }}
+                    iconSize={isMobile ? 8 : 10}
+                  />
                 </PieChart>
               </ResponsiveContainer>
             </div>

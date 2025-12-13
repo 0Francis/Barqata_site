@@ -113,23 +113,26 @@ export const ColdStorageModal: React.FC<ColdStorageModalProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             {pricingTiers.map(tier => (
               <div
                 key={tier.tier}
-                className={`p-4 border rounded-lg ${
+                className={`p-3 sm:p-4 border rounded-lg ${
                   tier.tier === 'GROWTH' ? 'border-barqata-green bg-barqata-lime-accent/20' : 'border-gray-200'
                 }`}
+                role="article"
+                aria-label={`${tier.name} tier - KES ${tier.ratePerKgPerDay} per kg per day`}
               >
-                <h4 className="font-semibold text-lg">{tier.name}</h4>
-                <p className="text-2xl font-bold text-barqata-green mt-2">
-                  KES {tier.ratePerKgPerDay}<span className="text-sm font-normal text-gray-500">/kg/day</span>
+                <h4 className="font-semibold text-base sm:text-lg">{tier.name}</h4>
+                <p className="text-xl sm:text-2xl font-bold text-barqata-green mt-1 sm:mt-2">
+                  KES {tier.ratePerKgPerDay}<span className="text-xs sm:text-sm font-normal text-gray-500">/kg/day</span>
                 </p>
-                <p className="text-sm text-gray-600 mt-2">{tier.description}</p>
-                <ul className="mt-3 space-y-1">
-                  {tier.features.map((feature, i) => (
-                    <li key={i} className="text-sm text-gray-600 flex items-center gap-2">
-                      <span className="text-green-500">✓</span> {feature}
+                <p className="text-xs sm:text-sm text-gray-600 mt-1 sm:mt-2 line-clamp-2">{tier.description}</p>
+                <ul className="mt-2 sm:mt-3 space-y-1">
+                  {tier.features.slice(0, 3).map((feature, i) => (
+                    <li key={i} className="text-xs sm:text-sm text-gray-600 flex items-start gap-1.5 sm:gap-2">
+                      <span className="text-green-500 flex-shrink-0" aria-hidden="true">✓</span> 
+                      <span className="line-clamp-1">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -189,23 +192,30 @@ export const ColdStorageModal: React.FC<ColdStorageModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1" id="tier-label">
               Storage Tier
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div 
+              className="grid grid-cols-1 xs:grid-cols-3 gap-2" 
+              role="radiogroup" 
+              aria-labelledby="tier-label"
+            >
               {pricingTiers.map(tier => (
                 <button
                   key={tier.tier}
                   type="button"
                   onClick={() => setFormData({ ...formData, tier: tier.tier })}
-                  className={`p-3 border rounded-lg text-center transition-colors ${
+                  className={`p-2.5 sm:p-3 border rounded-lg text-center transition-colors min-h-[60px] ${
                     formData.tier === tier.tier
-                      ? 'border-barqata-green bg-barqata-lime-accent'
-                      : 'border-gray-200 hover:border-gray-300'
+                      ? 'border-barqata-green bg-barqata-lime-accent ring-2 ring-barqata-green ring-offset-1'
+                      : 'border-gray-200 hover:border-gray-300 focus:ring-2 focus:ring-barqata-green focus:ring-offset-1'
                   }`}
+                  role="radio"
+                  aria-checked={formData.tier === tier.tier}
+                  aria-label={`${tier.name} tier at KES ${tier.ratePerKgPerDay} per kg per day`}
                 >
-                  <p className="font-medium">{tier.name}</p>
-                  <p className="text-sm text-gray-600">KES {tier.ratePerKgPerDay}/kg/day</p>
+                  <p className="font-medium text-sm sm:text-base">{tier.name}</p>
+                  <p className="text-xs sm:text-sm text-gray-600">KES {tier.ratePerKgPerDay}/kg/day</p>
                 </button>
               ))}
             </div>
@@ -239,11 +249,20 @@ export const ColdStorageModal: React.FC<ColdStorageModalProps> = ({
           </div>
 
           {estimatedCost && (
-            <div className="bg-barqata-lime-accent/30 p-4 rounded-lg">
-              <h4 className="font-semibold">Estimated Cost</h4>
-              <div className="flex justify-between mt-2">
-                <span>{estimatedCost.quantity} kg × KES {estimatedCost.ratePerKgPerDay}/kg × {estimatedCost.estimatedDays} days</span>
-                <span className="font-bold text-lg">KES {estimatedCost.estimatedCost.toLocaleString()}</span>
+            <div 
+              className="bg-barqata-lime-accent/30 p-3 sm:p-4 rounded-lg"
+              role="status"
+              aria-live="polite"
+              aria-label={`Estimated cost: KES ${estimatedCost.estimatedCost.toLocaleString()}`}
+            >
+              <h4 className="font-semibold text-sm sm:text-base">Estimated Cost</h4>
+              <div className="flex flex-col xs:flex-row xs:justify-between mt-2 gap-1">
+                <span className="text-xs sm:text-sm text-gray-700">
+                  {estimatedCost.quantity} kg × KES {estimatedCost.ratePerKgPerDay}/kg × {estimatedCost.estimatedDays} days
+                </span>
+                <span className="font-bold text-base sm:text-lg text-barqata-green">
+                  KES {estimatedCost.estimatedCost.toLocaleString()}
+                </span>
               </div>
             </div>
           )}

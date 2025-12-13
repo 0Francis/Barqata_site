@@ -118,67 +118,102 @@ export const LiveSensorChart: React.FC<LiveSensorChartProps> = ({
 
   if (chartData.length === 0) {
     return (
-      <div className="bg-white rounded-lg p-4">
-        {title && <h4 className="text-sm font-semibold mb-2 text-gray-700">{title}</h4>}
-        <div className="flex items-center justify-center h-32 text-gray-400 text-sm">
-          Waiting for data...
+      <div 
+        className="bg-white rounded-lg p-3 sm:p-4"
+        role="region"
+        aria-label={title ? `${title} - waiting for data` : 'Live sensor chart - waiting for data'}
+      >
+        {title && <h4 className="text-xs sm:text-sm font-semibold mb-2 text-gray-700">{title}</h4>}
+        <div className="flex items-center justify-center h-24 sm:h-32 text-gray-400 text-xs sm:text-sm">
+          <span role="status" aria-live="polite">Waiting for data...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-lg p-4">
-      <div className="flex items-center justify-between mb-2">
-        {title && <h4 className="text-sm font-semibold text-gray-700">{title}</h4>}
+    <div 
+      className="bg-white rounded-lg p-3 sm:p-4"
+      role="region"
+      aria-label={title ? `${title} live chart` : 'Live sensor chart'}
+    >
+      <div className="flex items-center justify-between mb-2 gap-2">
+        {title && <h4 className="text-xs sm:text-sm font-semibold text-gray-700 truncate">{title}</h4>}
         {currentValue !== null && (
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
+          <div 
+            className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0"
+            role="status"
+            aria-live="polite"
+            aria-label={`Current ${getLabel()}: ${currentValue.toFixed(1)} ${getUnit()}`}
+          >
+            <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: getColor() }}></span>
               <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: getColor() }}></span>
             </span>
-            <span className="text-lg font-bold" style={{ color: getColor() }}>
+            <span className="text-sm sm:text-lg font-bold tabular-nums" style={{ color: getColor() }}>
               {currentValue.toFixed(1)}{getUnit()}
             </span>
           </div>
         )}
       </div>
-      <ResponsiveContainer width="100%" height={150}>
-        <LineChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-          <XAxis 
-            dataKey="time" 
-            tick={{ fontSize: 10 }}
-            interval="preserveStartEnd"
-            stroke="#9ca3af"
-          />
-          <YAxis 
-            domain={yDomain}
-            tick={{ fontSize: 10 }}
-            stroke="#9ca3af"
-            tickFormatter={(value) => `${value}`}
-          />
-          <Tooltip 
-            formatter={(value: number) => [`${value?.toFixed(1)} ${getUnit()}`, getLabel()]}
-            contentStyle={{ fontSize: 12 }}
-          />
-          {thresholds?.warning && (
-            <ReferenceLine y={thresholds.warning} stroke="#f59e0b" strokeDasharray="5 5" />
-          )}
-          {thresholds?.critical && (
-            <ReferenceLine y={thresholds.critical} stroke="#ef4444" strokeDasharray="5 5" />
-          )}
-          <Line 
-            type="monotone" 
-            dataKey="value" 
-            stroke={getColor()}
-            strokeWidth={2}
-            dot={false}
-            isAnimationActive={true}
-            animationDuration={300}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      <div className="-mx-1 sm:mx-0">
+        <ResponsiveContainer width="100%" height={120}>
+          <LineChart data={chartData} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <XAxis 
+              dataKey="time" 
+              tick={{ fontSize: 9 }}
+              interval="preserveStartEnd"
+              stroke="#9ca3af"
+              tickLine={false}
+            />
+            <YAxis 
+              domain={yDomain}
+              tick={{ fontSize: 9 }}
+              stroke="#9ca3af"
+              tickLine={false}
+              axisLine={false}
+              width={30}
+              tickFormatter={(value) => `${value}`}
+            />
+            <Tooltip 
+              formatter={(value: number) => [`${value?.toFixed(1)} ${getUnit()}`, getLabel()]}
+              contentStyle={{ fontSize: 11, borderRadius: 6, padding: '6px 10px' }}
+            />
+            {thresholds?.warning && (
+              <ReferenceLine 
+                y={thresholds.warning} 
+                stroke="#f59e0b" 
+                strokeDasharray="5 5"
+                label={{ value: 'Warning', fontSize: 9, fill: '#f59e0b', position: 'right' }}
+              />
+            )}
+            {thresholds?.critical && (
+              <ReferenceLine 
+                y={thresholds.critical} 
+                stroke="#ef4444" 
+                strokeDasharray="5 5"
+                label={{ value: 'Critical', fontSize: 9, fill: '#ef4444', position: 'right' }}
+              />
+            )}
+            <Line 
+              type="monotone" 
+              dataKey="value" 
+              stroke={getColor()}
+              strokeWidth={2}
+              dot={false}
+              isAnimationActive={true}
+              animationDuration={300}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      {/* Screen reader summary */}
+      <p className="sr-only">
+        Live {getLabel()} readings. Current value: {currentValue?.toFixed(1)} {getUnit()}.
+        {thresholds?.warning && ` Warning threshold at ${thresholds.warning} ${getUnit()}.`}
+        {thresholds?.critical && ` Critical threshold at ${thresholds.critical} ${getUnit()}.`}
+      </p>
     </div>
   );
 };
