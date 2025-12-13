@@ -25,7 +25,7 @@ BARQATA is a full-stack smart farming platform with real-time sensor monitoring,
 - **Zod** for validation
 
 ### Infrastructure
-- **Supabase** - PostgreSQL + Auth
+- **Supabase** - PostgreSQL hosting (recommended)
 - **Vercel** - Frontend hosting
 - **Railway/Render** - Backend hosting
 
@@ -45,31 +45,18 @@ Request → Routes → Controllers → Services → Repositories → Database
 - Service layer for API calls
 - Context API for auth state
 
-## Authentication Flow
+## API surface
 
-```
-1. Login → Access Token (15min) + Refresh Token (7d)
-2. Access token in Authorization header
-3. Refresh token stored, rotated on use
-4. Token hash stored in DB for revocation
-```
+The backend is organized into route modules mounted under:
 
-### Token Rotation
-- Access tokens: Short-lived (15 min)
-- Refresh tokens: Long-lived (7 days), hashed in DB
-- On refresh: New tokens issued, old revoked
-
-## Caching Strategy
-
-### DB-backed Cache
-- `cache` table with TTL (`expires_at`)
-- Automatic cleanup via scheduled task
-- JSON serialization for complex data
-
-### Cleanup Schedule
-- Every 15 minutes via cron
-- Batch deletion (500 rows/run)
-- Logs deleted count and duration
+- `/api/auth`
+- `/api/sensors`
+- `/api/farmers`
+- `/api/admin`
+- `/api/reports`
+- `/api/cold-storage`
+- `/api/contact`
+- `/api/tasks`
 
 ## Rate Limiting
 
@@ -79,7 +66,7 @@ Request → Routes → Controllers → Services → Repositories → Database
 | API | 100 req | 1 min |
 | Strict | 5 req | 1 min |
 
-In-memory fallback when Redis unavailable.
+In-memory rate limiting is used (with optional Redis later).
 
 ## Database Schema
 
@@ -99,45 +86,11 @@ In-memory fallback when Redis unavailable.
 - `cache(expiresAt, key)`
 - `sensor_readings(sensorId, timestamp)`
 
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/login` - Login
-- `POST /api/auth/register` - Register
-- `POST /api/auth/refresh` - Refresh tokens
-- `POST /api/auth/logout` - Logout
-- `GET /api/auth/profile` - Get profile
-
-### Resources
-- `GET/POST /api/sensors` - Sensors CRUD
-- `GET /api/farmers` - Farmer list (admin)
-- `GET /api/admin/analytics` - Dashboard stats
-
-### Cold Storage
-- `GET /api/cold-storage/pricing` - Get tier pricing
-- `GET /api/cold-storage/products` - Get product types
-- `POST /api/cold-storage/calculate` - Calculate storage cost
-- `GET/POST /api/cold-storage/bookings` - Manage bookings
-
-### Reports
-- `GET /api/reports/sensors` - Sensor report with aggregates
-- `GET /api/reports/sensors/export` - Export CSV
-- `GET /api/reports/sensors/:id/stats` - Individual sensor stats
-- `GET /api/reports/cold-storage` - Cold storage report
-- `GET /api/reports/sample-user` - Sample user profile (demo)
-
-### Contact
-- `POST /api/contact/send` - Send contact form email
-
-### Tasks
-- `POST /api/tasks/clean-cache` - Cache cleanup
-- `POST /api/tasks/clean-tokens` - Token cleanup
-
 ## Security
 
 - JWT with rotation
 - Rate limiting on auth endpoints
-- Helmet.js security headers
+- Helmet security headers (enabled outside development)
 - CORS configuration
 - Input validation (Zod)
 - SQL injection prevention (Prisma)

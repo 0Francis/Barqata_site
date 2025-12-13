@@ -1,25 +1,25 @@
+# BARQATA UX
 
-**/docs/UX.md**
-```markdown
-# BARQATA User Experience Documentation
+## Design goals
 
-## Design Philosophy
+BARQATA is designed for farmers and agricultural operators who often work in time-constrained, low-connectivity environments. The product should prioritize:
 
-BARQATA follows a user-centered design approach focused on simplicity, clarity, and efficiency for farmers and agricultural professionals.
+- **Clarity**: key actions and sensor status should be obvious at a glance.
+- **Speed**: common actions (view sensor status, check alerts, book storage) should be reachable in 1-2 taps.
+- **Resilience**: pages should communicate loading/offline states clearly.
+- **Accessibility**: keyboard support, readable contrast, and understandable labels.
 
-## Visual Design System
+## Visual system
 
-### Color Palette
+### Color palette
 
-**Primary Colors**
-- `#2E7D32` (barqata-green) - Primary brand color
-- `#4CAF50` (soil-moisture) - Secondary actions
-- `#A5D6A7` (lime-accent) - Highlights and accents
-- `#F9A825` (solar-yellow) - Warnings and calls to action
-- `#263238` (carbon-dark) - Text and headings
-- `#F5F5F5` (clean-white) - Backgrounds
+**Primary**
+- `#2E7D32` (barqata-green)
+- `#4CAF50` (secondary)
+- `#F5F5F5` (background)
+- `#263238` (text)
 
-**Semantic Colors**
+**Semantic**
 - Success: `#2E7D32`
 - Warning: `#F9A825`
 - Error: `#D32F2F`
@@ -27,180 +27,92 @@ BARQATA follows a user-centered design approach focused on simplicity, clarity, 
 
 ### Typography
 
-**Font Family**: Inter
-- Weights: 300 (Light), 400 (Regular), 500 (Medium), 600 (SemiBold), 700 (Bold)
+**Font**: Inter
 
 **Scale**
-- H1: 2.25rem (36px) - Page titles
-- H2: 1.875rem (30px) - Section headers
-- H3: 1.5rem (24px) - Card titles
-- Body: 1rem (16px) - Main content
-- Small: 0.875rem (14px) - Supporting text
+- H1: 2.25rem (36px)
+- H2: 1.875rem (30px)
+- H3: 1.5rem (24px)
+- Body: 1rem (16px)
+- Small: 0.875rem (14px)
 
-### Spacing System
+### Spacing
 
 8px baseline grid:
-- xs: 4px (0.25rem)
-- sm: 8px (0.5rem)
-- md: 16px (1rem)
-- lg: 24px (1.5rem)
-- xl: 32px (2rem)
-- 2xl: 48px (3rem)
+- xs: 4px
+- sm: 8px
+- md: 16px
+- lg: 24px
+- xl: 32px
+- 2xl: 48px
 
-## User Interface Patterns
+## Layout and interaction patterns
 
 ### Navigation
 
-**Primary Navigation**
-- Fixed top navbar with logo and main menu
-- Role-based menu items (Admin vs Farmer)
-- Mobile-responsive hamburger menu
-- Breadcrumb navigation on detail pages
+- **Top navigation**: primary sections and identity.
+- **Role-aware IA**: farmer vs admin views should not expose irrelevant routes.
+- **Mobile-first**: collapsible navigation; avoid deep nesting.
 
-**Secondary Navigation**
-- Dashboard sidebar for quick access
-- Tab-based navigation for settings
-- Breadcrumb trails for deep navigation
+### Cards
 
-### Layout Components
+Cards are the primary information container:
 
-**Cards**
-- Consistent shadow and border radius
-- Clear visual hierarchy
-- Responsive grid layouts
-- Hover states for interactivity
+- consistent padding and radius
+- clear title + status chip (where applicable)
+- lightweight hover/focus states
 
-**Forms**
-- Clear labels and placeholders
-- Inline validation with immediate feedback
-- Consistent spacing and alignment
-- Accessible error messages
+### Forms
 
-**Data Tables**
-- Sortable columns
-- Responsive design with horizontal scroll
-- Hover states on rows
-- Pagination for large datasets
+- labels are required (placeholders are not labels)
+- validation should be immediate and specific
+- errors should be announced and visually tied to fields
 
-## User Flows
+## Core user flows
 
-### Authentication Flow
-1. **Landing Page** → Clear value proposition and CTAs
-2. **Login/Register** → Simple forms with social proof
-3. **Dashboard** → Role-appropriate overview
+### Authentication
 
-### Farmer Journey
-1. **Dashboard** → Farm overview with key metrics
-2. **Sensors** → Monitor and manage IoT devices
-3. **Data Analysis** → View trends and insights
-4. **Settings** → Manage farm profile and preferences
+1. Landing
+2. Login / register
+3. Route to dashboard appropriate to role
 
-### Admin Journey
-1. **Admin Dashboard** → System-wide analytics
-2. **Farmer Management** → View and manage farmers
-3. **System Monitoring** → Platform health and performance
+### Farmer
 
-## Responsive Design
+1. View dashboard summary
+2. Monitor sensors and alerts
+3. Review trends/reports
+4. Book cold storage (when needed)
 
-### Breakpoints
+### Admin
+
+1. View system overview
+2. Manage farmers and sensors
+3. Monitor platform health
+
+## Responsive behavior
+
 - Mobile: < 768px
 - Tablet: 768px - 1024px
 - Desktop: > 1024px
 
-### Mobile-First Approach
-- Touch-friendly button sizes (min 44px)
-- Simplified navigation on mobile
-- Optimized data visualization for small screens
-- Progressive enhancement for larger screens
+Minimum touch target size: 44px.
 
 ## Accessibility (A11y)
 
-### WCAG 2.1 Compliance
-- **Perceivable**: Sufficient color contrast (4.5:1 minimum)
-- **Operable**: Keyboard navigation and focus management
-- **Understandable**: Clear labels and instructions
-- **Robust**: Semantic HTML and ARIA attributes
+- WCAG 2.1: maintain contrast ratios, keyboard navigation, and semantic HTML.
+- Provide clear focus indicators.
+- Use concise, plain-language copy for alerts and errors.
 
-### Key Features
-- Keyboard navigation support
-- Screen reader compatibility
-- Focus indicators for interactive elements
-- Alt text for meaningful images
-- Form field labels and error announcements
+## Data visualization guidelines
 
-## Interactive Elements
+- Always label axes and units.
+- Use consistent color mapping by metric.
+- Provide tooltips and readable legends.
+- Prefer summarized views by default; allow drill-down for details.
 
-### Buttons
-- Primary: Solid green for main actions
-- Secondary: Outline for secondary actions
-- Danger: Red for destructive actions
-- States: Hover, active, disabled, loading
+## UX backlog
 
-### Loading States
-- Skeleton screens for content loading
-- Spinner animations for actions
-- Progressive loading for charts and data
-
-### Feedback & Notifications
-- Toast notifications for success/error messages
-- Inline form validation
-- Loading states with progress indicators
-- Empty states with helpful guidance
-
-## Data Visualization
-
-### Chart Design Principles
-- Clear labels and legends
-- Consistent color coding
-- Responsive sizing
-- Interactive tooltips
-- Accessible data presentation
-
-### Sensor Data Display
-- Real-time updating charts
-- Historical trend analysis
-- Threshold indicators
-- Battery level monitoring
-
-## Performance Considerations
-
-### Loading Optimization
-- Lazy loading for below-fold content
-- Image optimization and compression
-- Code splitting for routes
-- Efficient chart rendering
-
-### Perceived Performance
-- Skeleton screens during loading
-- Optimistic UI updates
-- Smooth animations and transitions
-- Progressive data loading
-
-## User Testing & Validation
-
-### Usability Principles
-- Consistency across all interfaces
-- Learnability for new users
-- Efficiency for repeated tasks
-- Error prevention and recovery
-- User satisfaction and delight
-
-### Testing Scenarios
-1. **First-time User** - Onboarding and initial setup
-2. **Daily User** - Regular monitoring and data review
-3. **Administrator** - System management and analytics
-4. **Mobile User** - On-the-go access and monitoring
-
-## Future UX Improvements
-
-### Short-term
-- [ ] Enhanced mobile navigation
-- [ ] Improved chart interactivity
-- [ ] Better empty states
-- [ ] Enhanced form validation
-
-### Long-term
-- [ ] Dark mode support
-- [ ] Advanced data filtering
-- [ ] Customizable dashboards
-- [ ] Multi-language support
+- [ ] Improve empty states with next-step guidance
+- [ ] Enhance mobile navigation
+- [ ] Add advanced filtering for sensors and reports
+- [ ] Add multi-language support

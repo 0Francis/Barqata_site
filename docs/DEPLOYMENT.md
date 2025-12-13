@@ -6,7 +6,7 @@
 |-----------|----------|---------|
 | Frontend | Vercel | React SPA hosting |
 | Backend | Railway/Render | Fastify API server |
-| Database | Supabase | PostgreSQL + Auth |
+| Database | Supabase | PostgreSQL |
 
 ## Prerequisites
 
@@ -24,8 +24,6 @@ NODE_ENV=production
 PORT=3001
 DATABASE_URL=postgresql://...@pooler.supabase.com:6543/postgres?pgbouncer=true
 DIRECT_URL=postgresql://...@pooler.supabase.com:5432/postgres
-SUPABASE_URL=https://[project].supabase.co
-SUPABASE_SERVICE_ROLE_KEY=your-service-key
 JWT_SECRET=your-production-jwt-secret-min-32-chars
 JWT_ACCESS_EXPIRE=15m
 JWT_REFRESH_EXPIRE=7d
@@ -132,11 +130,7 @@ cd backend && npm run build
 ### Verify Build
 
 ```bash
-# Frontend - check dist folder exists
-ls frontend/dist
-
-# Backend - check dist folder exists
-ls backend/dist
+npm run build
 ```
 
 ## Post-Deployment Checklist
