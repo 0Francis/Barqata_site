@@ -1,273 +1,76 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Sensor, SensorReading, SensorAlert } from '../types';
+import { SensorReading, Alert, sensorThresholds } from '@/lib/mock-data';
 
-interface SensorThresholds {
-  temperature: { min: number; max: number; critical: number };
-  humidity: { min: number; max: number };
-  soilMoisture: { min: number; max: number };
-  batteryLevel: { critical: number };
+function getStatus(type: SensorReading['type'], value: number): SensorReading['status'] {
+  const t = sensorThresholds[type];
+  if (value < t.criticalMin || value > t.criticalMax) return 'critical';
+  if (value < t.min || value > t.max) return 'warning';
+  return 'normal';
 }
 
-const DEFAULT_THRESHOLDS: SensorThresholds = {
-  temperature: { min: 5, max: 35, critical: 40 },
-  humidity: { min: 30, max: 90 },
-  soilMoisture: { min: 20, max: 80 },
-  batteryLevel: { critical: 15 }
-};
+function randomInRange(min: number, max: number) {
+  return min + Math.random() * (max - min);
+}
 
-export type SimulatedSensorStatus = 'ACTIVE' | 'OFFLINE' | 'WARNING';
+const sensorDefs = [
+  { id: 's1', name: 'Field A - Moisture', type: 'soil_moisture' as const, unit: '%', location: 'Field A', farmerId: '1' },
+  { id: 's2', name: 'Field A - Humidity', type: 'humidity' as const, unit: '%', location: 'Field A', farmerId: '1' },
+  { id: 's3', name: 'Field B - pH', type: 'ph' as const, unit: 'pH', location: 'Field B', farmerId: '1' },
+  { id: 's4', name: 'Field B - Moisture', type: 'soil_moisture' as const, unit: '%', location: 'Field B', farmerId: '2' },
+  { id: 's5', name: 'Field C - Humidity', type: 'humidity' as const, unit: '%', location: 'Field C', farmerId: '3' },
+  { id: 's6', name: 'Solar Battery', type: 'battery' as const, unit: '%', location: 'Solar Hub', farmerId: '1' },
+];
 
-export function useSensorSimulation(
-  sensors: Sensor[],
-  intervalMs: number = 5000,
-  enabled: boolean = true
-) {
-  const [liveReadings, setLiveReadings] = useState<Map<string, SensorReading>>(new Map());
-  const [alerts, setAlerts] = useState<SensorAlert[]>([]);
-  const [sensorStatuses, setSensorStatuses] = useState<Map<string, SimulatedSensorStatus>>(new Map());
-  const [isSimulating, setIsSimulating] = useState(false);
+export function useSensorSimulation(intervalMs = 5000) {
+  const [sensors, setSensors] = useState<SensorReading[]>([]);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
 
-  const checkThresholds = useCallback((sensor: Sensor, reading: SensorReading): SensorAlert[] => {
-    const newAlerts: SensorAlert[] = [];
-    const thresholds = DEFAULT_THRESHOLDS;
-
-    // Temperature checks
-    if (reading.temperature !== null) {
-      if (reading.temperature >= thresholds.temperature.critical) {
-        newAlerts.push({
-          sensorId: sensor.id,
-          sensorName: sensor.name,
-          type: 'critical',
-          message: `CRITICAL: Temperature too high! (${reading.temperature.toFixed(1)}°C)`,
-          value: reading.temperature,
-          threshold: thresholds.temperature.critical,
-          timestamp: new Date()
-        });
-      } else if (reading.temperature > thresholds.temperature.max) {
-        newAlerts.push({
-          sensorId: sensor.id,
-          sensorName: sensor.name,
-          type: 'warning',
-          message: `Warning: Temperature above optimal (${reading.temperature.toFixed(1)}°C)`,
-          value: reading.temperature,
-          threshold: thresholds.temperature.max,
-          timestamp: new Date()
-        });
-      } else if (reading.temperature < thresholds.temperature.min) {
-        newAlerts.push({
-          sensorId: sensor.id,
-          sensorName: sensor.name,
-          type: 'warning',
-          message: `Warning: Temperature below optimal (${reading.temperature.toFixed(1)}°C)`,
-          value: reading.temperature,
-          threshold: thresholds.temperature.min,
-          timestamp: new Date()
-        });
+  const generateReadings = useCallback(() => {
+    const now = new Date();
+    return sensorDefs.map(s => {
+      let value: number;
+      switch (s.type) {
+        case 'soil_moisture': value = randomInRange(25, 85); break;
+        case 'humidity': value = randomInRange(40, 95); break;
+        case 'ph': value = randomInRange(5.5, 7.5); break;
+        case 'battery': value = randomInRange(15, 100); break;
       }
-    }
-
-    // Humidity checks
-    if (reading.humidity !== null) {
-      if (reading.humidity > thresholds.humidity.max) {
-        newAlerts.push({
-          sensorId: sensor.id,
-          sensorName: sensor.name,
-          type: 'warning',
-          message: `Warning: Humidity too high (${reading.humidity.toFixed(1)}%)`,
-          value: reading.humidity,
-          threshold: thresholds.humidity.max,
-          timestamp: new Date()
-        });
-      } else if (reading.humidity < thresholds.humidity.min) {
-        newAlerts.push({
-          sensorId: sensor.id,
-          sensorName: sensor.name,
-          type: 'warning',
-          message: `Warning: Humidity too low (${reading.humidity.toFixed(1)}%)`,
-          value: reading.humidity,
-          threshold: thresholds.humidity.min,
-          timestamp: new Date()
-        });
-      }
-    }
-
-    // Soil moisture checks
-    if (reading.soilMoisture !== null) {
-      if (reading.soilMoisture < thresholds.soilMoisture.min) {
-        newAlerts.push({
-          sensorId: sensor.id,
-          sensorName: sensor.name,
-          type: 'warning',
-          message: `Warning: Soil too dry (${reading.soilMoisture.toFixed(1)}%)`,
-          value: reading.soilMoisture,
-          threshold: thresholds.soilMoisture.min,
-          timestamp: new Date()
-        });
-      } else if (reading.soilMoisture > thresholds.soilMoisture.max) {
-        newAlerts.push({
-          sensorId: sensor.id,
-          sensorName: sensor.name,
-          type: 'warning',
-          message: `Warning: Soil too wet (${reading.soilMoisture.toFixed(1)}%)`,
-          value: reading.soilMoisture,
-          threshold: thresholds.soilMoisture.max,
-          timestamp: new Date()
-        });
-      }
-    }
-
-    // Battery level check
-    if (reading.batteryLevel !== null && reading.batteryLevel < thresholds.batteryLevel.critical) {
-      newAlerts.push({
-        sensorId: sensor.id,
-        sensorName: sensor.name,
-        type: 'critical',
-        message: `Low battery warning (${reading.batteryLevel.toFixed(0)}%)`,
-        value: reading.batteryLevel,
-        threshold: thresholds.batteryLevel.critical,
-        timestamp: new Date()
-      });
-    }
-
-    return newAlerts;
-  }, []);
-
-  // Simulate sensor reading generation
-  const generateSimulatedReading = useCallback((sensor: Sensor): SensorReading => {
-    // Base values with realistic fluctuation
-    const baseTemp = 25 + (Math.random() - 0.5) * 15; // 17.5-32.5°C normally
-    const shouldSpike = Math.random() < 0.08; // 8% chance of spike
-    const shouldDrop = Math.random() < 0.05; // 5% chance of drop
-    
-    let temperature: number | null = null;
-    let humidity: number | null = null;
-    let soilMoisture: number | null = null;
-    let pH: number | null = null;
-
-    // Generate values based on sensor type (normalized: SOIL_MOISTURE, HUMIDITY, PH only)
-    if (sensor.type === 'HUMIDITY') {
-      humidity = 50 + (Math.random() - 0.5) * 40; // 30-70% normally
-      if (shouldSpike) humidity = 95;
-      if (shouldDrop) humidity = 20;
-    }
-    
-    if (sensor.type === 'SOIL_MOISTURE') {
-      soilMoisture = 50 + (Math.random() - 0.5) * 30; // 35-65% normally
-      if (shouldSpike) soilMoisture = 90;
-      if (shouldDrop) soilMoisture = 10;
-    }
-    
-    if (sensor.type === 'PH') {
-      pH = 6.5 + (Math.random() - 0.5) * 1.5; // 5.75-7.25 normally
-    }
-
-    // Battery slowly decreases with occasional low readings
-    const batteryLevel = Math.random() < 0.03 ? 10 + Math.random() * 8 : 40 + Math.random() * 60;
-
-    return {
-      id: `sim-${Date.now()}-${sensor.id}`,
-      sensorId: sensor.id,
-      temperature,
-      humidity,
-      soilMoisture,
-      pH,
-      batteryLevel,
-      timestamp: new Date().toISOString()
-    };
+      const status = getStatus(s.type, value);
+      return { ...s, value: Math.round(value * 10) / 10, status, timestamp: now };
+    });
   }, []);
 
   useEffect(() => {
-    if (!enabled || sensors.length === 0) {
-      setIsSimulating(false);
-      return;
-    }
-
-    setIsSimulating(true);
+    const readings = generateReadings();
+    setSensors(readings);
 
     const interval = setInterval(() => {
-      const newReadings = new Map<string, SensorReading>();
-      const newStatuses = new Map<string, SimulatedSensorStatus>();
-      const allAlerts: SensorAlert[] = [];
+      const newReadings = generateReadings();
+      setSensors(newReadings);
 
-      sensors.forEach(sensor => {
-        // Simulate occasional offline status (3% chance)
-        const isOffline = Math.random() < 0.03;
-        
-        if (isOffline) {
-          newStatuses.set(sensor.id, 'OFFLINE');
-          // Keep last reading if available
-          const lastReading = liveReadings.get(sensor.id);
-          if (lastReading) {
-            newReadings.set(sensor.id, lastReading);
-          }
-        } else {
-          const reading = generateSimulatedReading(sensor);
-          newReadings.set(sensor.id, reading);
-          
-          const sensorAlerts = checkThresholds(sensor, reading);
-          allAlerts.push(...sensorAlerts);
-          
-          newStatuses.set(sensor.id, sensorAlerts.length > 0 ? 'WARNING' : 'ACTIVE');
+      const newAlerts: Alert[] = [];
+      newReadings.forEach(r => {
+        if (r.status !== 'normal') {
+          newAlerts.push({
+            id: `alert-${r.id}-${Date.now()}`,
+            message: `${r.name}: ${r.value}${r.unit} is ${r.status}`,
+            severity: r.status === 'critical' ? 'critical' : 'warning',
+            timestamp: new Date(),
+            read: false,
+            sensorId: r.id,
+          });
         }
       });
-
-      setLiveReadings(newReadings);
-      setSensorStatuses(newStatuses);
-      
-      // Update alerts: remove alerts for sensors that are now normal, add new alerts
-      setAlerts(prev => {
-        // Get sensor IDs that currently have alerts
-        const sensorsWithNewAlerts = new Set(allAlerts.map(a => a.sensorId));
-        
-        // Filter out old alerts for sensors that are now back to normal
-        // Keep alerts only if the sensor still has an issue OR it's a different sensor
-        const filteredOldAlerts = prev.filter(oldAlert => {
-          // If this sensor has new alerts, remove old ones (will be replaced)
-          if (sensorsWithNewAlerts.has(oldAlert.sensorId)) {
-            return false;
-          }
-          // If this sensor is now ACTIVE (normal), remove its alerts
-          const currentStatus = newStatuses.get(oldAlert.sensorId);
-          if (currentStatus === 'ACTIVE') {
-            return false;
-          }
-          // Keep alerts for offline sensors or sensors not in current batch
-          return true;
-        });
-        
-        // Combine new alerts with filtered old alerts
-        return [...allAlerts, ...filteredOldAlerts].slice(0, 50);
-      });
+      if (newAlerts.length > 0) {
+        setAlerts(prev => [...newAlerts, ...prev].slice(0, 20));
+      }
     }, intervalMs);
 
-    return () => {
-      clearInterval(interval);
-      setIsSimulating(false);
-    };
-  }, [sensors, intervalMs, enabled, generateSimulatedReading, checkThresholds, liveReadings]);
+    return () => clearInterval(interval);
+  }, [generateReadings, intervalMs]);
 
-  const clearAlerts = useCallback(() => setAlerts([]), []);
-  
-  const dismissAlert = useCallback((index: number) => {
-    setAlerts(prev => prev.filter((_, i) => i !== index));
-  }, []);
+  const dismissAlert = (id: string) => setAlerts(prev => prev.filter(a => a.id !== id));
+  const markAlertRead = (id: string) => setAlerts(prev => prev.map(a => a.id === id ? { ...a, read: true } : a));
 
-  const getLatestReading = useCallback((sensorId: string): SensorReading | undefined => {
-    return liveReadings.get(sensorId);
-  }, [liveReadings]);
-
-  const getSensorStatus = useCallback((sensorId: string): SimulatedSensorStatus => {
-    return sensorStatuses.get(sensorId) || 'ACTIVE';
-  }, [sensorStatuses]);
-
-  return {
-    liveReadings,
-    sensorStatuses,
-    alerts,
-    isSimulating,
-    clearAlerts,
-    dismissAlert,
-    getLatestReading,
-    getSensorStatus
-  };
+  return { sensors, alerts, dismissAlert, markAlertRead };
 }

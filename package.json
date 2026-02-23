@@ -23,7 +23,16 @@
   "devDependencies": {
     "concurrently": "^7.6.0"
   },
-  "keywords": ["farming", "iot", "sensors", "agriculture"],
+  "keywords": [
+    "farming",
+    "iot",
+    "sensors",
+    "agriculture"
+  ],
   "author": "BARQATA Team",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "framer-motion": "^12.34.3",
+    "lucide-react": "^0.575.0"
+  }
 }

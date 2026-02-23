@@ -1,170 +1,78 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Menu, X, Leaf } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
-// TEMPORARY: Authentication bypass for investor demo. Restore after backend fixes.
-// Original import: import { useAuth } from '../../hooks/useAuth';
+const navLinks = [
+  { to: '/', label: 'Home' },
+  { to: '/about', label: 'About' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/contact', label: 'Contact' },
+];
 
-export const Navbar: React.FC = () => {
-  // TEMPORARY: Authentication bypass for investor demo. Restore after backend fixes.
-  // const { user, logout } = useAuth();
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const isActive = (path: string) => location.pathname === path;
+  const isDashboard = location.pathname.startsWith('/dashboard');
 
   return (
-    // TEMPORARY: Updated navbar styling for investor demo - background #fbfbeb, no harsh shadows
-    <nav className="bg-[#fbfbeb] text-gray-800 shadow-sm border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <Link to="/" className="flex items-center space-x-2">
-              <img 
-                src="/BarqataLogo.png" 
-                alt="BARQATA" 
-                className="h-8 w-8"
-              />
-              <span className="font-bold text-xl text-primary">BARQATA</span>
-            </Link>
+    <header className="sticky top-0 z-50 border-b border-border bg-card/80 backdrop-blur-md">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        <Link to="/" className="flex items-center gap-2 font-bold text-xl">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
+            <Leaf className="h-5 w-5 text-primary-foreground" />
           </div>
+          <span className="text-foreground">BARQATA</span>
+        </Link>
 
-          {/* Desktop Navigation - TEMPORARY: Demo navigation without auth */}
-          <div className="hidden md:flex items-center space-x-4">
+        {/* Desktop nav */}
+        <nav className="hidden md:flex items-center gap-1">
+          {navLinks.map(l => (
             <Link
-              to="/"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/') 
-                  ? 'bg-primary text-white' 
-                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              key={l.to}
+              to={l.to}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                location.pathname === l.to
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
             >
-              Home
+              {l.label}
             </Link>
-            <Link
-              to="/admin-dashboard"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/admin-dashboard') 
-                  ? 'bg-primary text-white' 
-                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
-              }`}
-            >
-              Admin Dashboard
-            </Link>
-            <Link
-              to="/farmer-dashboard"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/farmer-dashboard') 
-                  ? 'bg-primary text-white' 
-                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
-              }`}
-            >
-              Farmer Dashboard
-            </Link>
-            <Link
-              to="/demo-sensors"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/demo-sensors') 
-                  ? 'bg-primary text-white' 
-                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
-              }`}
-            >
-              Sensors
-            </Link>
-            <Link
-              to="/contact"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/contact') 
-                  ? 'bg-primary text-white' 
-                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
-              }`}
-            >
-              Contact
-            </Link>
-          </div>
+          ))}
+          <Link to="/dashboard">
+            <Button size="sm" className={isDashboard ? 'hero-gradient' : ''}>
+              Dashboard
+            </Button>
+          </Link>
+        </nav>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-md text-gray-700 hover:bg-gray-100 transition-colors"
-            >
-              <span className="sr-only">Open menu</span>
-              {mobileMenuOpen ? (
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              ) : (
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              )}
-            </button>
-          </div>
-        </div>
+        {/* Mobile toggle */}
+        <button className="md:hidden p-2" onClick={() => setOpen(!open)} aria-label="Toggle menu">
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
       </div>
 
-      {/* Mobile Navigation Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-[#fbfbeb] border-t border-gray-100">
-          <div className="px-4 py-3 space-y-2">
+      {/* Mobile menu */}
+      {open && (
+        <nav className="md:hidden border-t border-border bg-card px-4 pb-4">
+          {navLinks.map(l => (
             <Link
-              to="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive('/') 
-                  ? 'bg-primary text-white' 
-                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
+              key={l.to}
+              to={l.to}
+              onClick={() => setOpen(false)}
+              className={`block py-3 text-sm font-medium ${
+                location.pathname === l.to ? 'text-primary' : 'text-muted-foreground'
               }`}
             >
-              Home
+              {l.label}
             </Link>
-            <Link
-              to="/admin-dashboard"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive('/admin-dashboard') 
-                  ? 'bg-primary text-white' 
-                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
-              }`}
-            >
-              Admin Dashboard
-            </Link>
-            <Link
-              to="/farmer-dashboard"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive('/farmer-dashboard') 
-                  ? 'bg-primary text-white' 
-                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
-              }`}
-            >
-              Farmer Dashboard
-            </Link>
-            <Link
-              to="/demo-sensors"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive('/demo-sensors') 
-                  ? 'bg-primary text-white' 
-                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
-              }`}
-            >
-              Sensors
-            </Link>
-            <Link
-              to="/contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive('/contact') 
-                  ? 'bg-primary text-white' 
-                  : 'text-gray-700 hover:bg-primary-50 hover:text-primary'
-              }`}
-            >
-              Contact
-            </Link>
-          </div>
-        </div>
+          ))}
+          <Link to="/dashboard" onClick={() => setOpen(false)}>
+            <Button className="w-full mt-2" size="sm">Dashboard</Button>
+          </Link>
+        </nav>
       )}
-    </nav>
+    </header>
   );
-};
+}

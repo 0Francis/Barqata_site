@@ -1,49 +1,53 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
+import { Leaf, Mail, Phone, MapPin } from 'lucide-react';
 
-export const Footer: React.FC = () => {
+export default function Footer() {
   return (
-    <footer className="bg-barqata-carbon-dark text-white py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="border-t border-border bg-card">
+      <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center space-x-2 mb-4">
-              <img 
-                src="/BarqataLogo.png" 
-                alt="BARQATA" 
-                className="h-8 w-8"
-              />
-              <span className="font-bold text-xl">BARQATA</span>
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 font-bold text-lg">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+                <Leaf className="h-4 w-4 text-primary-foreground" />
+              </div>
+              BARQATA
             </div>
-            <p className="text-barqata-clean-white text-sm mb-4">
-              Smart farming platform for modern agriculture. Monitor your farm sensors, 
-              analyze data, and optimize your farming operations with BARQATA.
-            </p>
+            <p className="text-sm text-muted-foreground">Solar-powered smart farming for a sustainable Kenya.</p>
           </div>
-          
+
           <div>
-            <h3 className="font-semibold mb-4">Quick Links</h3>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/" className="hover:text-barqata-lime-accent transition-colors">Home</Link></li>
-              <li><Link to="/contact" className="hover:text-barqata-lime-accent transition-colors">Contact</Link></li>
-              <li><Link to="/about" className="hover:text-barqata-lime-accent transition-colors">About</Link></li>
-            </ul>
+            <h4 className="font-semibold mb-4 text-sm uppercase tracking-wider text-muted-foreground">Quick Links</h4>
+            <div className="space-y-2">
+              {[{ to: '/', l: 'Home' }, { to: '/about', l: 'About Us' }, { to: '/blog', l: 'Blog' }, { to: '/contact', l: 'Contact' }].map(link => (
+                <Link key={link.to} to={link.to} className="block text-sm text-muted-foreground hover:text-primary transition-colors">{link.l}</Link>
+              ))}
+            </div>
           </div>
-          
+
           <div>
-            <h3 className="font-semibold mb-4">Contact Info</h3>
-            <ul className="space-y-2 text-sm">
-              <li>Email: isackfardosa4@gmail.com</li>
-              <li>Phone: +254 746 253743</li>
-              <li>Nairobi, Kenya</li>
-            </ul>
+            <h4 className="font-semibold mb-4 text-sm uppercase tracking-wider text-muted-foreground">Platform</h4>
+            <div className="space-y-2">
+              {[{ to: '/dashboard', l: 'Dashboard Demo' }, { to: '/dashboard/cold-storage', l: 'Cold Storage' }, { to: '/dashboard/reports', l: 'Reports' }].map(link => (
+                <Link key={link.to} to={link.to} className="block text-sm text-muted-foreground hover:text-primary transition-colors">{link.l}</Link>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="font-semibold mb-4 text-sm uppercase tracking-wider text-muted-foreground">Contact</h4>
+            <div className="space-y-3 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2"><Mail className="h-4 w-4" /> isackfardosa4@gmail.com</div>
+              <div className="flex items-center gap-2"><Phone className="h-4 w-4" /> +254 700 000 000</div>
+              <div className="flex items-center gap-2"><MapPin className="h-4 w-4" /> Nairobi, Kenya</div>
+            </div>
           </div>
         </div>
-        
-        <div className="border-t border-gray-600 mt-8 pt-6 text-center text-sm">
-          <p>&copy; 2025 BARQATA. All rights reserved.</p>
+
+        <div className="mt-8 pt-8 border-t border-border text-center text-sm text-muted-foreground">
+          © {new Date().getFullYear()} BARQATA. All rights reserved.
         </div>
       </div>
     </footer>
   );
-};
+}

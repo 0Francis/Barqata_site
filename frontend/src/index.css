@@ -1,124 +1,119 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* CSS Custom Properties for non-Tailwind components */
-:root {
-  --color-primary: #059669;
-  --color-primary-50: #ECFDF5;
-  --color-primary-100: #D1FAE5;
-  --color-primary-200: #A7F3D0;
-  --color-primary-500: #10B981;
-  --color-primary-600: #059669;
-  --color-primary-700: #047857;
-  --color-accent: #F59E0B;
-  --color-accent-600: #D97706;
-  --color-carbon-dark: #263238;
-  --color-clean-white: #F5F5F5;
-}
+@layer base {
+  :root {
+    --background: 0 0% 96%;
+    --foreground: 200 17% 18%;
 
-body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: var(--color-clean-white);
-}
+    --card: 0 0% 100%;
+    --card-foreground: 200 17% 18%;
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 17% 18%;
 
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
+    --primary: 122 73% 33%;
+    --primary-foreground: 0 0% 100%;
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-primary-700);
-  border-radius: 3px;
-}
+    --primary-light: 122 39% 49%;
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary);
-}
+    --secondary: 122 15% 93%;
+    --secondary-foreground: 200 17% 18%;
 
-/* Button components */
-@layer components {
-  .btn-primary {
-    @apply bg-primary text-white font-medium py-2 px-4 rounded-lg;
-    @apply transition-all duration-150 ease-out;
-    @apply hover:-translate-y-0.5 hover:shadow-hover;
-    @apply focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-offset-2;
-    @apply active:translate-y-0 active:shadow-none;
+    --muted: 120 10% 92%;
+    --muted-foreground: 200 10% 45%;
+
+    --accent: 44 95% 56%;
+    --accent-foreground: 200 17% 18%;
+
+    --destructive: 0 65% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --info: 210 75% 46%;
+    --info-foreground: 0 0% 100%;
+
+    --warning: 44 95% 56%;
+    --warning-foreground: 200 17% 18%;
+
+    --success: 122 73% 33%;
+    --success-foreground: 0 0% 100%;
+
+    --border: 120 10% 88%;
+    --input: 120 10% 88%;
+    --ring: 122 73% 33%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 122 20% 97%;
+    --sidebar-foreground: 200 17% 18%;
+    --sidebar-primary: 122 73% 33%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 122 15% 93%;
+    --sidebar-accent-foreground: 200 17% 18%;
+    --sidebar-border: 120 10% 88%;
+    --sidebar-ring: 122 73% 33%;
+
+    --hero-gradient: linear-gradient(135deg, hsl(122, 73%, 33%) 0%, hsl(122, 39%, 49%) 100%);
+    --card-shadow: 0 1px 3px 0 rgba(0,0,0,0.06), 0 1px 2px -1px rgba(0,0,0,0.06);
+    --card-shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
   }
 
-  .btn-secondary {
-    @apply bg-primary-100 text-primary-700 font-medium py-2 px-4 rounded-lg;
-    @apply transition-all duration-150 ease-out;
-    @apply hover:bg-primary-200;
-    @apply focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-offset-2;
-  }
+  .dark {
+    --background: 200 17% 10%;
+    --foreground: 0 0% 96%;
 
-  .card {
-    @apply bg-white rounded-xl shadow-soft p-6;
-    @apply transition-all duration-200 ease-out;
-    @apply hover:shadow-hover hover:-translate-y-0.5;
-  }
+    --card: 200 15% 14%;
+    --card-foreground: 0 0% 96%;
 
-  .input-field {
-    @apply w-full px-4 py-2 border border-gray-300 rounded-lg;
-    @apply transition-colors duration-150;
-    @apply focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary;
-  }
-}
+    --popover: 200 15% 14%;
+    --popover-foreground: 0 0% 96%;
 
-/* Animation classes */
-.fade-in {
-  animation: fadeIn 0.5s ease-in-out;
-}
+    --primary: 122 39% 49%;
+    --primary-foreground: 0 0% 100%;
 
-.slide-up {
-  animation: slideUp 0.3s ease-out;
-}
+    --primary-light: 122 39% 55%;
 
-.scale-in {
-  animation: scaleIn 0.2s ease-out;
-}
+    --secondary: 200 12% 20%;
+    --secondary-foreground: 0 0% 96%;
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+    --muted: 200 12% 20%;
+    --muted-foreground: 200 10% 60%;
 
-@keyframes slideUp {
-  from { 
-    transform: translateY(10px);
-    opacity: 0;
-  }
-  to { 
-    transform: translateY(0);
-    opacity: 1;
+    --accent: 44 95% 56%;
+    --accent-foreground: 200 17% 18%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 96%;
+
+    --border: 200 12% 22%;
+    --input: 200 12% 22%;
+    --ring: 122 39% 49%;
   }
 }
 
-@keyframes scaleIn {
-  from {
-    transform: scale(0.95);
-    opacity: 0;
+@layer base {
+  * {
+    @apply border-border;
   }
-  to {
-    transform: scale(1);
-    opacity: 1;
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
   }
 }
 
-/* Accessibility: Respect reduced motion preference */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+@layer utilities {
+  .hero-gradient {
+    background: var(--hero-gradient);
+  }
+  .text-gradient {
+    background: var(--hero-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .card-elevated {
+    box-shadow: var(--card-shadow-lg);
   }
 }
